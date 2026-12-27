@@ -1,0 +1,47 @@
+// 和尚 (monk3) - 人在江湖 NPC
+#include <ansi.h>
+inherit NPC;
+void create()
+{
+    set_name("和尚", ({ "monk3", "monk3" }));
+    set("title", "少林派");
+    set("gender", "男性");
+    set("age", 18);
+    set("long", "剛入寺出家的小和尚。\n");
+    set("attitude", "peaceful");
+    set("str", 26);
+    set("cor", 26);
+    set("int", 26);
+    set("cps", 26);
+    set("con", 26);
+    set("max_gin", 260);
+    set("max_kee", 260);
+    set("max_sen", 130);
+    set("max_force", 514);
+    set("force", 514);
+    set("combat_exp", 2100);
+    set("rjh_attr", 514);
+    set("rjh_generation", 0);
+    set("rjh_shen", 50);
+    set("rjh_no_apprentice", 1);
+    set("family/family_name", "少林派");
+    set("family/generation", 1);
+    set("family/privs", -1);
+    set("inquiry", ([
+        "武功" : "我所修練的功夫有基本拳腳（10）、基本招架（10）、基本輕功（10）、基本內功（10）、散花掌（50）、易筋經（50）、少林身法（100）。"
+    ]));
+    set_skill("unarmed", 35);
+    set_skill("parry", 10);
+    set_skill("dodge", 60);
+    set_skill("force", 35);
+    set_skill("rjh-strike-sanhua", 50);
+    map_skill("unarmed", "rjh-strike-sanhua");
+    set_skill("rjh-force-hunyuan", 50);
+    map_skill("force", "rjh-force-hunyuan");
+    set_skill("rjh-step-shaolin", 100);
+    map_skill("dodge", "rjh-step-shaolin");
+    setup();
+    if( clonep(this_object()) || 1 ) {
+        carry_object("/obj/rjh/equip/graycloth")->wear();
+    }
+}

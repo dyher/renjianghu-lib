@@ -1,0 +1,58 @@
+// 道一禪師 (daoyi) - 人在江湖 NPC
+#include <ansi.h>
+inherit NPC;
+void create()
+{
+    set_name("道一禪師", ({ "daoyi", "daoyi" }));
+    set("title", "少林派");
+    set("gender", "男性");
+    set("age", 40);
+    set("long", "他是一位身材高大的中年僧人，兩臂粗壯，膀闊腰圓。\n");
+    set("attitude", "peaceful");
+    set("str", 55);
+    set("cor", 55);
+    set("int", 30);
+    set("cps", 35);
+    set("con", 55);
+    set("max_gin", 558);
+    set("max_kee", 558);
+    set("max_sen", 150);
+    set("max_force", 516);
+    set("force", 516);
+    set("combat_exp", 20000);
+    set("rjh_attr", 512);
+    set("rjh_generation", 39);
+    set("rjh_shen", 1000);
+    set("rjh_money", 10);
+    set("rjh_event", "無");
+    set("family/family_name", "少林派");
+    set("family/generation", 39);
+    set("family/privs", -1);
+    set("inquiry", ([
+        "武功" : "我所修練的功夫有基本拳腳（100）、基本招架（100）、基本輕功（100）、基本內功（100）、達摩劍（100）、大力金剛拳（100）、易筋經（100）、少林身法（100）、讀書寫字（100）、禪宗心法（100）。"
+    ]));
+    set("rjh_conditions", ([
+        "正神" : -99
+    ]));
+    set_skill("unarmed", 100);
+    set_skill("parry", 100);
+    set_skill("dodge", 100);
+    set_skill("force", 100);
+    set_skill("sword", 60);
+    set_skill("literate", 60);
+    set_skill("buddhism", 60);
+    set_skill("rjh-sword-damo", 100);
+    map_skill("sword", "rjh-sword-damo");
+    set_skill("rjh-cuff-jingang", 100);
+    map_skill("unarmed", "rjh-cuff-jingang");
+    set_skill("rjh-force-hunyuan", 100);
+    map_skill("force", "rjh-force-hunyuan");
+    set_skill("rjh-step-shaolin", 100);
+    map_skill("dodge", "rjh-step-shaolin");
+    set_skill("rjh-otherliterate", 100);
+    set_skill("rjh-otherbuddhism", 100);
+    setup();
+    if( clonep(this_object()) || 1 ) {
+        carry_object("/obj/rjh/equip/qingsengyi")->wear();
+    }
+}
