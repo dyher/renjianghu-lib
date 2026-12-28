@@ -1,6 +1,8 @@
 # renjianghu-lib — 人在江湖復刻
 
-以 [LithosNet](https://github.com/dyher/LithosNet) driver 驅動，ES2 改武俠 lib，含 HTML5 www 頁遊（websocket 8888 + telnet 5555/6666，config.ini）。
+以 ES2 lib 為基礎魔改，復刻《人在江湖》內容；以 [LithosNet](https://github.com/dyher/LithosNet) driver 驅動，含 HTML5 www 頁遊（websocket 8888 + telnet 5555/6666，config.ini）。
+
+ES2 lib 官方 GitHub：[taedlar/es2_mudlib](https://github.com/taedlar/es2_mudlib)（作者安息特尼爾，ES2 檔案中到處可見其署名）。
 
 ## 2026-12-28 更新
 
