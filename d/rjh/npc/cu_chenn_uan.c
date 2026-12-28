@@ -1,6 +1,7 @@
 // 上官鎮遠 (chenn_uan) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("上官鎮遠", ({ "chenn_uan", "chenn_uan" }));
@@ -38,6 +39,11 @@ void create()
     set_skill("force", 150);
     set_skill("parry", 100);
     set_skill("sword", 130);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "newsale_01.sal");
+    set("rjh_sale_categories", ({ "藥品", "食物", "飲料", "武器", "裝備" }));
+    // 原版 .sal 只有類別、買賣處理為 stub，無貨品定義，不設 vendor_goods
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
         carry_object("/obj/rjh/weapon/dadao")->wield();

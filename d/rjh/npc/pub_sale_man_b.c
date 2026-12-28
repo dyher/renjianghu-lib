@@ -1,6 +1,7 @@
 // 胡青牛 (sale_man_b) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("胡青牛", ({ "sale_man_b", "sale_man_b" }));
@@ -37,6 +38,17 @@ void create()
     set_skill("dodge", 200);
     set_skill("parry", 200);
     set_skill("force", 200);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "sale_man_b.txt");
+    set("vendor_goods", ([
+        "rekee": "/obj/rjh/drug/rekee", // 安神平氣丹
+        "reenergy": "/obj/rjh/drug/reenergy", // 九轉還精丹
+    ]));
+    set("vendor_prices", ([
+        "rekee": 700, // 安神平氣丹
+        "reenergy": 350, // 九轉還精丹
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
         carry_object("/obj/rjh/equip/jia")->wear();

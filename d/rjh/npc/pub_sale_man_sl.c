@@ -1,6 +1,7 @@
 // 小販 (sale_man_sl) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("小販", ({ "sale_man_sl", "sale_man_sl" }));
@@ -33,6 +34,19 @@ void create()
         "武功" : "我所修練的功夫有基本輕功（50）。"
     ]));
     set_skill("dodge", 50);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "sale_man_p.txt");
+    set("vendor_goods", ([
+        "jinchuangyao": "/obj/rjh/drug/jinchuangyao", // 金創藥
+        "mantou": "/obj/rjh/food/mantou", // 饅頭
+        "mianbing": "/obj/rjh/food/mianbing", // 麵餅
+    ]));
+    set("vendor_prices", ([
+        "jinchuangyao": 100, // 金創藥
+        "mantou": 1, // 饅頭
+        "mianbing": 15, // 麵餅
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
     }

@@ -1,6 +1,7 @@
 // 果販 (sale_fruit_sl) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("果販", ({ "sale_fruit_sl", "sale_fruit_sl" }));
@@ -34,6 +35,21 @@ void create()
         "武功" : "我所修練的功夫有基本輕功（50）。"
     ]));
     set_skill("dodge", 50);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "sale_fruit.txt");
+    set("vendor_goods", ([
+        "shuimitao": "/obj/rjh/food/shuimitao", // 水蜜桃
+        "baicai": "/obj/rjh/food/baicai", // 白菜
+        "putao": "/obj/rjh/food/putao", // 葡萄
+        "hamigua": "/obj/rjh/food/hamigua", // 哈密瓜
+    ]));
+    set("vendor_prices", ([
+        "shuimitao": 10, // 水蜜桃
+        "baicai": 10, // 白菜
+        "putao": 10, // 葡萄
+        "hamigua": 100, // 哈密瓜
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
     }

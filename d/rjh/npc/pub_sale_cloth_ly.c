@@ -1,6 +1,7 @@
 // 老闆娘 (sale_cloth_ly) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("老闆娘", ({ "sale_cloth_ly", "sale_cloth_ly" }));
@@ -34,6 +35,19 @@ void create()
         "武功" : "我所修練的功夫有基本輕功（50）。"
     ]));
     set_skill("dodge", 50);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "sale_cloth.txt");
+    set("vendor_goods", ([
+        "buqun": "/obj/rjh/equip/buqun", // 布裙
+        "qingshaqun": "/obj/rjh/equip/qingshaqun", // 青紗裙
+        "pinkcloth": "/obj/rjh/equip/pinkcloth", // 粉紅綢衫
+    ]));
+    set("vendor_prices", ([
+        "buqun": 100, // 布裙
+        "qingshaqun": 400, // 青紗裙
+        "pinkcloth": 600, // 粉紅綢衫
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
     }

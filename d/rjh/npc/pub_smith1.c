@@ -1,6 +1,7 @@
 // 鐵匠 (smith1) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("鐵匠", ({ "smith1", "smith1" }));
@@ -34,6 +35,30 @@ void create()
     set_skill("parry", 20);
     set_skill("dodge", 10);
     set_skill("force", 10);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    // 推斷對應：原版無 NPC 明文引用此事件（見 convert_vendor.py）
+    set("rjh_sale_event", "sale_weapon.txt");
+    set("vendor_goods", ([
+        "duanjian": "/obj/rjh/weapon/duanjian", // 短劍
+        "changjian": "/obj/rjh/weapon/changjian", // 長劍
+        "gangjian": "/obj/rjh/weapon/gangjian", // 鋼劍
+        "dandao": "/obj/rjh/weapon/dandao", // 單刀
+        "dadao": "/obj/rjh/weapon/dadao", // 大刀
+        "gangdao": "/obj/rjh/weapon/gangdao", // 鋼刀
+        "gangzhang": "/obj/rjh/weapon/gangzhang", // 鋼杖
+        "ironshan": "/obj/rjh/weapon/ironshan", // 鐵扇
+    ]));
+    set("vendor_prices", ([
+        "duanjian": 700, // 短劍
+        "changjian": 2000, // 長劍
+        "gangjian": 3000, // 鋼劍
+        "dandao": 500, // 單刀
+        "dadao": 2000, // 大刀
+        "gangdao": 3000, // 鋼刀
+        "gangzhang": 1000, // 鋼杖
+        "ironshan": 500, // 鐵扇
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
     }

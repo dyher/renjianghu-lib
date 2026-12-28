@@ -1,6 +1,7 @@
 // 邱處機 (sale_man_a) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("邱處機", ({ "sale_man_a", "sale_man_a" }));
@@ -39,6 +40,19 @@ void create()
     set_skill("dodge", 200);
     set_skill("parry", 200);
     set_skill("force", 200);
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "sale_man.txt");
+    set("vendor_goods", ([
+        "zaishengwan": "/obj/rjh/drug/zaishengwan", // 再生丸
+        "huishenwan": "/obj/rjh/drug/huishenwan", // 回神丸
+        "jinchuangyao": "/obj/rjh/drug/jinchuangyao", // 金創藥
+    ]));
+    set("vendor_prices", ([
+        "zaishengwan": 500, // 再生丸
+        "huishenwan": 300, // 回神丸
+        "jinchuangyao": 100, // 金創藥
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
         carry_object("/obj/rjh/weapon/changjian")->wield();
