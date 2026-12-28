@@ -66,6 +66,7 @@ int do_give(object me, object obj, object who)
 
 	if( !userp(who) && obj->value() ) {
 		message_vision("$N拿出" + obj->short() + "給$n。\n", me, who);
+		MARKER_D->emit_item(me, obj, 0);
 		destruct(obj);
 		return 1;
 	} else if( obj->move(who) ) {

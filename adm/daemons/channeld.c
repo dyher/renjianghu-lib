@@ -68,6 +68,24 @@ ob = filter_array(users(),"filter_listener",this_object(),channels[verb]);
                 sprintf( emote ? channels[verb]["msg_emote"] : 
 channels[verb]["msg_speak"], who, arg ), ob );
 
+        // 標記 adapter：頻道聊天分流（只送 marker 連線的收聽者）。
+        {
+                int code;
+                string speaker;
+                if( emote ) code = 3080;
+                else if( verb == "chat" || verb == "es" || verb == "rumor" )
+                        code = 3002;
+                else code = 3003;
+                if( channels[verb]["anonymous"] )
+                        speaker = channels[verb]["anonymous"];
+                else if( stringp(me->query("name")) )
+                        speaker = me->query("name");
+                else if( stringp(me->query("channel_id")) )
+                        speaker = me->query("channel_id");
+                else speaker = "系統";
+                MARKER_D->emit_chat(ob, code, speaker, arg);
+        }
+
         if( arrayp(channels[verb]["extra_listener"]) ) {
                 channels[verb]["extra_listener"] -= ({ 0 });
                 if( sizeof(channels[verb]["extra_listener"]) )

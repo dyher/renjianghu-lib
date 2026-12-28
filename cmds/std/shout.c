@@ -9,6 +9,7 @@ int main(object me, string arg)
 	if (!arg) return notify_fail("你想要大叫什麼?\n");
 	shout( me->name() + "縱聲長嘯：" + arg + "\n");
 	write("你縱聲長嘯：" + arg + "\n");
+	MARKER_D->emit_chat_all(3003, me->name(), arg);
 	return 1;
 }
 int help(object me)

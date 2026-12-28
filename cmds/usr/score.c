@@ -154,6 +154,7 @@ int main(object me, string arg)
     line += sprintf(" 殺NPC：%d 殺玩家：%d\n", (int)my["MKS"], (int)my["PKS"]);
 
     write(line);
+    if( ob == me ) MARKER_D->emit_status(me);
     return 1;
 }
 

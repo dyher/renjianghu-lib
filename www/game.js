@@ -35,9 +35,11 @@ const state = {
   sawCreateConfirm: false,
   expect: '',
   lastBuf: '',
-  room: { name: '', path: '', desc: '', exits: [], npcs: [] },
+  room: { id: '', name: '', path: '', desc: '', exits: [], npcs: [], players: [] },
+  markerBuf: '',       // 未完標記幀緩衝（幀被切在兩則 WS 訊息之間）
+  lastChat: null, lastCombat: null, lastItemChange: null, lastResult: null,
   selectedNpc: null,
-  stats: { hp: 100, maxhp: 100, jing: 100, maxjing: 100, force: 60, maxforce: 60, exp: 0, pot: 500, name: '少俠', family: '平民百姓', age: '--', str: '--', int: '--', con: '--', dex: '--', coin: '--', silver: '--', gold: '--', align: '--', food: '--', water: '--', killnpc: '--', killpc: '--' },
+  stats: { hp: 100, maxhp: 100, jing: 100, maxjing: 100, force: 60, maxforce: 60, exp: 0, pot: 500, name: '少俠', family: '平民百姓', age: '--', str: '--', int: '--', con: '--', dex: '--', coin: '--', silver: '--', gold: '--', align: '--', food: '--', water: '--', killnpc: '--', killpc: '--', title: '', money: '--', score: '--', generation: '--', raw7900: null },
   invLines: [],
   cmdHist: [],
   histIdx: -1,
@@ -243,7 +245,7 @@ function setConn(text, ok) {
   el.className = ok ? 'ok' : 'bad';
 }
 
-function log(text, cls = 'log-sys') {
+function log(text, cls = 'log-sys', opts) {
   const box = document.getElementById('log-box');
   if (!text || !text.trim()) return;
   const div = document.createElement('div');
@@ -252,8 +254,8 @@ function log(text, cls = 'log-sys') {
   box.appendChild(div);
   while (box.children.length > 350) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
-  // 聊天分流：公共訊息同時疊在 3D 左上逐行（原版 212,34 起）
-  if (cls === 'log-chat') {
+  // 聊天分流：公共疊字（3D 左上逐行，原版 212,34 起）只給 $3003$ 大喊標記
+  if (cls === 'log-chat' && opts && opts.public) {
     const pub = document.getElementById('public-msg');
     if (pub) {
       const line = document.createElement('div');
@@ -284,7 +286,7 @@ function cleanStreamBytes(bytes) {
     out[j++] = bytes[i++];
   }
   let text = new TextDecoder('utf-8').decode(out.subarray(0, j));
-  // 去 ANSI
+  // 去 ANSI CSI；孤立 ESC 是標記幀結尾，必須保留給 handleWsText 切幀
   text = text.replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '');
   return text;
 }
@@ -324,8 +326,10 @@ function sendCmd(cmd, silent = false) {
 
 // ---------- ES2 自動登入狀態機 ----------
 function handleOnlineText(text) {
+  // 一般文字（非標記幀）降級路徑：顯示聊天區＋登入狀態機。
+  // 房名/出口/NPC/氣血一律以標記幀為準（見 handleWsText 分派）。
   classifyAndLog(text);
-  parseRoomAndStatus(text);
+  handlePlainInventoryFallback(text);
 
   state.lastBuf = (state.lastBuf || '') + text;
   if (state.lastBuf.length > 2000) state.lastBuf = state.lastBuf.slice(-2000);
@@ -401,20 +405,11 @@ function handleOnlineText(text) {
 
   if (state.loggedIn) return;
   // 進世界判定放寬：lib 的 enter_world 可能中途出錯沒送房間提示，
-  // 出現權限/重連/進世界訊息也算登入成功，之後送 rjh 回驛站
+  // 出現權限/重連/進世界訊息也算登入成功，之後送 rjh 回驛站。
+  // （標記路徑由 $1006$ 進房幀觸發 enterWorld('marker')。）
   if (text.includes('▲ ') || /(^|\n)\s*>\s*$/.test(text)
       || /目前權限：|重新連線完畢|連線進入這個世界|重新連線回到這個世界/.test(text)) {
-    state.loggedIn = true;
-    state.authBusy = false;
-    state.lastPromptKey = '';
-    state.lastBuf = '';
-    document.getElementById('splash-screen').style.display = 'none';
-    document.getElementById('whoami').textContent = document.getElementById('acc-id').value.trim().toLowerCase();
-    setConn('已進入江湖', true);
-    log('【系統】成功進入《人在江湖》世界！輸入 rjh 回驛站，左中清單「地圖」可傳送各派。', 'log-skill');
-    setTimeout(() => sendRaw('rjh'), 200);
-    setTimeout(() => sendRaw('look'), 550);
-    setTimeout(() => sendRaw('score'), 900);
+    enterWorld('plain');
   }
 }
 
@@ -432,85 +427,313 @@ function classifyAndLog(text) {
       window.RJH3D.playEffect(/療傷|暖流/.test(line) ? 'heal' : 'fight');
     }
     else if (/說道|喊道|說：|私聊|聊天|告訴你/.test(line)) cls = 'log-chat';
-    log(line, cls);
+    log(line, cls, { public: false }); // 降級文字不上公共疊字，疊字只給 $3003$
   }
 }
 
-// 解析房間與狀態
-function parseRoomAndStatus(text) {
-  const lines = text.split(/\n/);
-  let foundRoom = false;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i].trim();
-    const mRoom = l.match(/^▲\s*(.+?)(?:\s*-\s*(\S+))?$/);
-    if (mRoom) {
-      state.room.name = mRoom[1].trim();
-      state.room.path = mRoom[2] || '';
-      state.room.exits = [];
-      state.room.npcs = [];
-      foundRoom = true;
-      continue;
-    }
-    if (foundRoom) {
-      // 收集 NPC：格式 名字(Id)
-      const mNpc = l.match(/^(?:.*\s)?([^\s（(]{1,14})[（(]([A-Za-z][A-Za-z0-9_]*)[）)]\s*$/);
-      if (mNpc) {
-        const lowId = mNpc[2].toLowerCase();
-        if (!['PLAYER', 'Room'].includes(mNpc[2])) {
-          state.room.npcs.push({ name: mNpc[1], id: lowId });
-        }
+// ---------- 原版標記協定分派（2026-12-28） ----------
+// 契約（lib 端同步實作）：幀以 ESC(\x1b) 結尾，WS 訊息可含多幀＋一般文字混雜。
+// 標記幀依編號分派到各面板；一般文字降級顯示聊天區，並繼續餵登入狀態機。
+// 房名/出口/NPC/氣血等一律以標記為準，不再 regex 拆一般文字。
+
+const STATS7900_FIELDS = [
+  'age', 'shen', 'str', 'int', 'con', 'dex',
+  'effqi', 'maxqi', 'effjing', 'maxjing',
+  'effjinli', 'maxjinli', 'addjinli',
+  'effneili', 'maxneili', 'addneili',
+  'exp', 'qianneng', 'score', 'generation', 'money', 'status',
+  'eat', 'maxeat', 'drink', 'maxdrink',
+  'killnpc', 'killplayer', 'killed', 'playerstatus', 'betray', 'mudtime'
+]; // 共 32 個整數（逗號串），之後接稱號 title
+
+const CHAT_MARKERS = {
+  '3007': { kind: 'say',   public: false },
+  '3002': { kind: 'talk',  public: false },
+  '3003': { kind: 'shout', public: true  }, // 大喊：聊天區＋公共疊字
+  '3001': { kind: 'tell',  public: false },
+  '3080': { kind: 'emote', public: false }
+};
+
+// WS 入口：先切 ESC 幀，標記分派、一般文字降級，順序不變。
+// 幀被切在兩則 WS 訊息之間時，未完的標記尾巴先緩衝，下一則接上。
+function handleWsText(rawText) {
+  // 去 ANSI CSI，但保留孤立 ESC（幀結尾）
+  const text = state.markerBuf + String(rawText || '').replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
+  state.markerBuf = '';
+  const markerRe = /\$(\d{3,5})\$/g;
+  let pos = 0;
+  while (pos < text.length) {
+    markerRe.lastIndex = pos;
+    const m = markerRe.exec(text);
+    if (!m) {
+      const rest = text.slice(pos);
+      const partial = rest.match(/\$\d{0,4}$/); // 標記頭被切在訊息尾，先緩衝
+      if (partial && partial[0].length > 1) {
+        emitPlainText(rest.slice(0, rest.length - partial[0].length));
+        state.markerBuf = partial[0];
+      } else {
+        emitPlainText(rest);
       }
+      break;
     }
+    if (m.index > pos) emitPlainText(text.slice(pos, m.index));
+    const esc = text.indexOf('\x1b', markerRe.lastIndex);
+    if (esc < 0) { state.markerBuf = text.slice(m.index); break; } // 未完幀，緩衝等下一則
+    dispatchMarkerFrame(m[1], text.slice(markerRe.lastIndex, esc));
+    pos = esc + 1;
   }
+}
 
-  // 出口行（跨行合併文本一次處理）
-  const exMatch = text.match(/(?:明顯的)?出口(?:是|有)\s*([^。\n]+)。?/);
-  if (exMatch) {
-    const tokens = exMatch[1].split(/、|\s+和\s+|\s+以及\s+|和|,/).map(s => s.trim()).filter(s => /^[a-z0-9_]+$/.test(s));
-    state.room.exits = Array.from(new Set(tokens));
-    refreshExitButtons();
+function emitPlainText(chunk) {
+  const t = String(chunk || '').replace(/\x1b/g, '');
+  if (t) handleOnlineText(t); // 降級顯示＋登入狀態機
+}
+
+function dispatchMarkerFrame(code, payloadRaw) {
+  const payload = String(payloadRaw || '').trim();
+  if (CHAT_MARKERS[code]) return applyChatMarker(code, payload);
+  switch (code) {
+    case '7900': return applyStats7900(payload);
+    case '1006': return applyRoom1006(payload);
+    case '1014': return applyRoomList1014(payload);
+    case '101':  return applyRoomEnter101(payload);
+    case '102':  return applyRoomLeave102(payload);
+    case '7098': return applyCombat7098(payload);
+    case '7099':
+      if (!payload) return false;
+      log(payload, 'log-combat');
+      if (window.RJH3D) window.RJH3D.playEffect('fight');
+      return true;
+    case '3025': return applyItemChange(payload, true);
+    case '3026': return applyItemChange(payload, false);
+    case '3082': return applyResultMarker(payload, true);
+    case '3083': return applyResultMarker(payload, false);
+    default:
+      log(`[未識別標記 $${code}$] ${payload}`, 'log-sys'); // 降級顯示，不吞掉
+      return false;
   }
+}
 
-  if (foundRoom) {
-    state.selectedNpc = null;
-    document.getElementById('room-name').textContent = state.room.name || '江湖';
-    renderNpcChips();
-    if (window.gameScene) window.gameScene.updateGraph(state.room, state.selectedNpc);
-    sync3DRoom(false);
+function markerDowngrade(code, payload) {
+  log(`[標記 $${code}$ 格式不符，降級顯示] ${payload}`, 'log-sys');
+  return false;
+}
+
+// $7900$ 32 整數逗號串＋稱號 → 資訊板真值（稱號可空白或逗號分隔，皆容錯）
+function applyStats7900(payload) {
+  const m = payload.match(/^(-?\d+(?:\s*,\s*-?\d+){31})\s*,?\s*([\s\S]*)$/);
+  if (!m) return markerDowngrade('7900', payload);
+  const nums = m[1].split(',').map(s => parseInt(s, 10));
+  const raw = {};
+  STATS7900_FIELDS.forEach((f, i) => { raw[f] = nums[i]; });
+  raw.title = (m[2] || '').trim();
+  const s = state.stats;
+  s.raw7900 = raw; // status/playerstatus/betray/mudtime/killed/jinli 等無板位欄位留底
+  s.age = raw.age; s.align = raw.shen;
+  s.str = raw.str; s.int = raw.int; s.con = raw.con; s.dex = raw.dex;
+  s.hp = raw.effqi; s.maxhp = raw.maxqi;
+  s.jing = raw.effjing; s.maxjing = raw.maxjing;
+  s.force = raw.effneili; s.maxforce = raw.maxneili;
+  s.exp = raw.exp; s.pot = raw.qianneng;
+  s.score = raw.score; s.generation = raw.generation;
+  s.money = raw.money;
+  s.coin = raw.money; s.silver = '--'; s.gold = '--'; // 契約只有單一 money 未分幣別，先放銅錢格
+  s.food = `${raw.eat}/${raw.maxeat}`;
+  s.water = `${raw.drink}/${raw.maxdrink}`;
+  s.killnpc = raw.killnpc; s.killpc = raw.killplayer;
+  s.title = raw.title;
+  if (raw.title) s.family = raw.title; // 資訊板門派格顯示稱號
+  refreshStatusUI();
+  return true;
+}
+
+function refreshRoomUI() {
+  document.getElementById('room-name').textContent = state.room.name || '江湖';
+  renderNpcChips();
+  refreshExitButtons();
+  if (window.gameScene) window.gameScene.updateGraph(state.room, state.selectedNpc);
+  sync3DRoom(false);
+}
+
+function clearSelectedNpc() {
+  state.selectedNpc = null;
+  const a = document.getElementById('sel-npc');
+  if (a) a.textContent = '未選擇';
+  const b = document.getElementById('sel-npc-label');
+  if (b) b.textContent = '';
+}
+
+// "id:名字,id:名字" → [{id,name,kind}]；空清單以 '-'/'無'/none 表示
+function parseIdNameList(csv, kind) {
+  if (!csv || csv === '-' || csv === '無' || /^none$/i.test(csv)) return [];
+  return csv.split(',').map(e => e.trim()).filter(Boolean).map(e => {
+    const i = e.search(/[:：]/);
+    if (i < 0) return { id: e, name: e, kind };
+    const id = e.slice(0, i).trim();
+    return { id, name: e.slice(i + 1).trim() || id, kind };
+  }).filter(x => x.id);
+}
+
+// $1006$ 房間id 房名 出口csv
+function applyRoom1006(payload) {
+  const parts = payload.split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return markerDowngrade('1006', payload);
+  const id = parts[0];
+  const last = parts[parts.length - 1];
+  let nameParts = parts.slice(1);
+  let exits = [];
+  if (parts.length >= 3 && (last === '-' ||
+      (/^[a-z0-9_]+(,[a-z0-9_]+)*$/i.test(last) && (last.includes(',') || DIRS_CN[last.toLowerCase()])))) {
+    exits = last === '-' ? [] : last.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    nameParts = parts.slice(1, -1);
   }
+  state.room = { id, path: id, name: nameParts.join(' '), desc: '', exits, npcs: [], players: [] };
+  clearSelectedNpc();
+  refreshRoomUI();
+  log(`▲ ${state.room.name}`, 'log-room');
+  enterWorld('marker'); // 進房幀即進世界證據（登入畫面收起）
+  return true;
+}
 
-  // 狀態數值
-  const hp = text.match(/氣\s*[：:]\s*(\d+)\s*\/\s*(\d+)/);
-  const jg = text.match(/精\s*[：:]\s*(\d+)\s*\/\s*(\d+)/);
-  const frc = text.match(/內力\s*[：:]\s*(\d+)\s*\/\s*(\d+)/);
-  const exp = text.match(/實戰經驗[：:]\s*(\d+)/);
-  const pot = text.match(/潛\s*能[：:]\s*(\d+)/);
-  const nm = text.match(/▼\s*【[^】]*】[^\n\s]*\s+([^\s(]+)\s*\(/);
-  if (hp) { state.stats.hp = +hp[1]; state.stats.maxhp = +hp[2]; }
-  if (jg) { state.stats.jing = +jg[1]; state.stats.maxjing = +jg[2]; }
-  if (frc) { state.stats.force = +frc[1]; state.stats.maxforce = +frc[2]; }
-  if (exp) state.stats.exp = +exp[1];
-  if (pot) state.stats.pot = +pot[1];
-  if (nm) state.stats.name = nm[1];
-  // RJH資訊板真值（score.c 的門派/年齡/四維/錢幣/正邪/飢渴/殺數）
-  const fam = text.match(/門派[：:]\s*(\S+)/);
-  const ageM = text.match(/年齡[：:]\s*(-?\d+)\s+臂力[：:]\s*(-?\d+)\s+悟性[：:]\s*(-?\d+)\s+根骨[：:]\s*(-?\d+)\s+身法[：:]\s*(-?\d+)/);
-  const moneyM = text.match(/銅錢[：:]\s*(\d+)\s+白銀[：:]\s*(\d+)\s+黃金[：:]\s*(\d+)/);
-  const alignM = text.match(/正邪[：:]\s*(-?\d+)\s+飢餓[：:]\s*(\d+\/\d+)\s+口渴[：:]\s*(\d+\/\d+)/);
-  const killM = text.match(/殺NPC[：:]\s*(\d+)\s+殺玩家[：:]\s*(\d+)/);
-  if (fam) state.stats.family = fam[1];
-  if (ageM) { state.stats.age = +ageM[1]; state.stats.str = +ageM[2]; state.stats.int = +ageM[3]; state.stats.con = +ageM[4]; state.stats.dex = +ageM[5]; }
-  if (moneyM) { state.stats.coin = +moneyM[1]; state.stats.silver = +moneyM[2]; state.stats.gold = +moneyM[3]; }
-  if (alignM) { state.stats.align = +alignM[1]; state.stats.food = alignM[2]; state.stats.water = alignM[3]; }
-  if (killM) { state.stats.killnpc = +killM[1]; state.stats.killpc = +killM[2]; }
+// $1014$ NPC清單(id:名字逗號串) 玩家清單（兩清單空白或 | ; 分隔）
+function applyRoomList1014(payload) {
+  const groups = payload.split(/\s*[|;]\s*|\s+/).filter(Boolean);
+  const npcs = parseIdNameList(groups[0] || '', 'npc');
+  const players = parseIdNameList(groups[1] || '', 'player');
+  state.room.npcs = npcs.concat(players); // chips/3D 共用清單，kind 區分
+  state.room.players = players;
+  if (state.selectedNpc && !state.room.npcs.some(n => n.id === state.selectedNpc.id)) clearSelectedNpc();
+  refreshRoomUI();
+  return true;
+}
 
-  // 包裹解析：依據「你身上」或「包裹裡」後面的清單
+function parseIdNamePayload(payload) {
+  const m = payload.match(/^(\S+)\s+([\s\S]+)$/);
+  return m ? { id: m[1], name: m[2].trim() } : { id: payload, name: payload };
+}
+
+// $101$ id 名字進房
+function applyRoomEnter101(payload) {
+  const who = parseIdNamePayload(payload);
+  if (!who.id) return markerDowngrade('101', payload);
+  if (!state.room.npcs.some(n => n.id === who.id)) {
+    state.room.npcs.push({ id: who.id, name: who.name, kind: 'npc' });
+  }
+  log(`${who.name} 來到此地。`, 'log-sys');
+  refreshRoomUI();
+  return true;
+}
+
+// $102$ id 名字離房
+function applyRoomLeave102(payload) {
+  const who = parseIdNamePayload(payload);
+  if (!who.id) return markerDowngrade('102', payload);
+  const found = state.room.npcs.find(n => n.id === who.id);
+  state.room.npcs = state.room.npcs.filter(n => n.id !== who.id);
+  state.room.players = (state.room.players || []).filter(n => n.id !== who.id);
+  if (state.selectedNpc && state.selectedNpc.id === who.id) clearSelectedNpc();
+  log(`${found ? found.name : who.name} 離開了。`, 'log-sys');
+  refreshRoomUI();
+  return true;
+}
+
+// 聊天 $3007$say/$3002$talk/$3003$shout/$3001$tell/$3080$emote：發話者 內容
+function applyChatMarker(code, payload) {
+  const meta = CHAT_MARKERS[code];
+  const m = payload.match(/^(\S+)\s+([\s\S]+)$/);
+  const speakerRaw = m ? m[1] : '';
+  const content = m ? m[2].trim() : payload;
+  // 發話者若為 id:名字 只顯示名字
+  const speaker = /[:：]/.test(speakerRaw) ? speakerRaw.split(/[:：]/).slice(1).join(':') : speakerRaw;
+  let text;
+  if (meta.kind === 'shout') text = `【大喊】${speaker}：${content}`;
+  else if (meta.kind === 'tell') text = `【耳語】${speaker}：${content}`;
+  else if (meta.kind === 'emote') text = speaker ? `${speaker} ${content}` : content;
+  else if (meta.kind === 'talk') text = `${speaker}：${content}`;
+  else text = `${speaker} 說：${content}`;
+  state.lastChat = { code, kind: meta.kind, speaker, content, public: meta.public };
+  log(text, 'log-chat', { public: meta.public }); // shout 同時上公共疊字，其餘只進聊天區
+  AudioMgr.msgSound();
+  return true;
+}
+
+// $7098$ 攻擊者id 目標id 傷害 目標氣 上限
+function applyCombat7098(payload) {
+  const p = payload.split(/\s+/).filter(Boolean);
+  if (p.length < 5) return markerDowngrade('7098', payload);
+  const attackerId = p[0], targetId = p[1];
+  const damage = +p[2], targetQi = +p[3], targetMaxQi = +p[4];
+  const nameOf = id => {
+    const n = (state.room.npcs || []).find(x => x.id === id);
+    return n ? n.name : id;
+  };
+  state.lastCombat = { attackerId, targetId, damage, targetQi, targetMaxQi };
+  const selfId = (document.getElementById('acc-id').value || '').trim().toLowerCase();
+  if (targetId.toLowerCase() === selfId) {
+    state.stats.hp = targetQi;
+    state.stats.maxhp = targetMaxQi;
+    refreshStatusUI();
+  }
+  log(`${nameOf(attackerId)} 攻擊 ${nameOf(targetId)}，造成 ${damage} 點傷害（氣 ${targetQi}/${targetMaxQi}）`, 'log-combat');
+  if (window.RJH3D) window.RJH3D.playEffect('fight');
+  return true;
+}
+
+// $3025$ 物品增加 / $3026$ 物品減少（payload 容錯：id 名字 [數量] 或純文字）
+function applyItemChange(payload, gained) {
+  if (!payload) return markerDowngrade(gained ? '3025' : '3026', payload);
+  const p = payload.split(/\s+/).filter(Boolean);
+  let line = payload;
+  if (p.length >= 2 && /^[a-z0-9_]+$/i.test(p[0]) && !payload.includes('(')) {
+    line = `${p[1]}(${p[0]})` + (p[2] ? ` x${p[2]}` : '');
+  }
+  if (gained) {
+    if (!state.invLines.some(l => l === line)) state.invLines.push(line);
+  } else {
+    const i = state.invLines.findIndex(l =>
+      l === line || l === payload || l.includes(`(${p[0]})`) || l.startsWith(payload));
+    if (i >= 0) state.invLines.splice(i, 1);
+  }
+  state.lastItemChange = { gained, payload, line };
+  renderInv();
+  log(`${gained ? '獲得物品' : '失去物品'}：${line}`, 'log-sys');
+  return true;
+}
+
+// $3082$ ok / $3083$ fail
+function applyResultMarker(payload, ok) {
+  state.lastResult = { ok, payload };
+  log(`${ok ? '✓' : '✗'} ${payload || (ok ? '成功' : '失敗')}`, ok ? 'log-skill' : 'log-combat');
+  return true;
+}
+
+// 進世界（一般文字判定或 $1006$ 進房幀，冪等）
+function enterWorld(source) {
+  if (state.loggedIn || state.authFailed || state.mode !== 'online') return false;
+  state.loggedIn = true;
+  state.authBusy = false;
+  state.lastPromptKey = '';
+  state.lastBuf = '';
+  document.getElementById('splash-screen').style.display = 'none';
+  document.getElementById('whoami').textContent = document.getElementById('acc-id').value.trim().toLowerCase();
+  setConn('已進入江湖', true);
+  log('【系統】成功進入《人在江湖》世界！輸入 rjh 回驛站，左中清單「地圖」可傳送各派。', 'log-skill');
+  // driver connect(port) 目前傳 0，lib 無法分辨 WS/telnet：進世界後顯式開啟標記
+  // （lib 收到 marker on 立即回 snapshot；driver 修好 port 後此行無害）
+  if (source !== 'marker') setTimeout(() => sendRaw('marker on'), 100);
+  if (source !== 'marker') setTimeout(() => sendRaw('rjh'), 200); // 標記進房代表已在房間，不再傳送
+  setTimeout(() => sendRaw('look'), source === 'marker' ? 200 : 550); // look/score 觸發 $1006$/$1014$/$7900$ 填面板
+  setTimeout(() => sendRaw('score'), source === 'marker' ? 450 : 900);
+  return true;
+}
+
+// 包裹清單尚無標記契約，保留一般文字降級解析（只碰包裹，不碰房間/狀態）
+function handlePlainInventoryFallback(text) {
   if (/你身上|你目前帶著|身上沒有任何東西|沒有什麼東西/.test(text)) {
     const block = text.split(/\n/).filter(l => l.trim() && !l.includes('▲') && !l.trim().startsWith('>') && !/你身上|你目前帶著/.test(l));
     state.invLines = block.map(s => s.trim()).filter(s => s.length < 80).slice(0, 30);
     renderInv();
   }
-  refreshStatusUI();
 }
 
 function refreshStatusUI() {
@@ -529,7 +752,7 @@ function refreshStatusUI() {
   setV('info-exp', s.exp);
   setV('info-pot', s.pot);
   const famEl = document.getElementById('info-family');
-  if (famEl && s.family) famEl.textContent = s.family;
+  if (famEl && (s.title || s.family)) famEl.textContent = s.title || s.family;
   setV('info-age', s.age); setV('info-str', s.str); setV('info-int', s.int);
   setV('info-con', s.con); setV('info-dex', s.dex);
   setV('info-coin', s.coin); setV('info-silver', s.silver); setV('info-gold', s.gold);
@@ -565,7 +788,7 @@ function renderNpcChips() {
   box.innerHTML = '';
   (state.room.npcs || []).forEach(npc => {
     const b = document.createElement('button');
-    b.className = 'npc-chip' + (state.selectedNpc && state.selectedNpc.id === npc.id ? ' selected' : '');
+    b.className = 'npc-chip' + (npc.kind === 'player' ? ' player' : '') + (state.selectedNpc && state.selectedNpc.id === npc.id ? ' selected' : '');
     b.textContent = npc.name;
     b.onclick = () => {
       selectNpc3D(npc);
@@ -627,6 +850,7 @@ function connectOnline() {
   state.sawCreateConfirm = false;
   state.lastBuf = '';
   state.lastPromptKey = '';
+  state.markerBuf = '';
   document.getElementById('btn-splash-start').disabled = true;
   setConn('連線中…', false);
   log(`【系統】正在連接 ${url}，${state.authMode === 'register' ? '註冊' : '登入'}帳號 ${acc}…`, 'log-skill');
@@ -657,7 +881,7 @@ function connectOnline() {
       text = String(ev.data);
     }
     if (!text) return;
-    handleOnlineText(text);
+    handleWsText(text); // 先切 ESC 標記幀分派，一般文字降級
   };
   ws.onerror = () => {
     if (!state.loggedIn) failAuth('連不上伺服器，請確認伺服器已啟動、地址正確，或改用「單機模式」。');
@@ -1150,6 +1374,7 @@ function bindUI() {
 window.RJHAudio = AudioMgr;
 window.RJHState = state;
 window.RJHDoCmd = sendCmd;
+window.RJHMarker = { handleWsText, dispatchMarkerFrame, STATS7900_FIELDS };
 
 // ---------- 啟動 ----------
 window.addEventListener('load', () => {

@@ -25,6 +25,13 @@ int main(object me, string arg)
 	}
 
 	obj = find_player(target);
+	if( !obj ) {
+		object *usr;
+		int i;
+		usr = users();
+		for(i = 0; i < sizeof(usr); i++)
+			if( usr[i]->query("id") == target ) { obj = usr[i]; break; }
+	}
 	if( !obj )
 		return notify_fail("剛才和你說話的人現在無法聽見你，或者已經離開遊戲了。\n");
 	write(GRN "你回答" + obj->name(1) + "：" + arg + "\n" NOR);
@@ -32,6 +39,7 @@ int main(object me, string arg)
 		me->name(1), arg ));
 
 	obj->set_temp("reply", me->query("id"));
+	MARKER_D->emit_chat(({ obj, me }), 3001, me->name(), arg);
 	return 1;
 }
 

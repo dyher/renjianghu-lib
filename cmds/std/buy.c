@@ -33,6 +33,7 @@ int main(object me, string arg)
 	if( !objectp(owner = find_vendor(me, targ)) ) {
 		write(targ ? "你要跟誰買東西？\n"
 			: "這裡沒有商店，試試 buy <某物> from <某人>。\n");
+		MARKER_D->emit_fail(me, "這裡沒有商店");
 		return 1;
 	}
 
@@ -48,16 +49,19 @@ int main(object me, string arg)
 	price = owner->buy_object(me, item);
 	if( price < 1 ) {
 		write(owner->name() + "沒有賣「" + item + "」，用 list 看貨品。\n");
+		MARKER_D->emit_fail(me, owner->name() + "沒有賣" + item);
 		return 1;
 	}
 
 	afford = me->can_afford(price);
 	if( !afford ) {
 		write("你的錢不夠，這要 " + price + " 文錢。\n");
+		MARKER_D->emit_fail(me, "錢不夠");
 		return 1;
 	}
 	if( afford == 2 ) {
 		write("你沒有足夠的零錢，而對方也找不開...。\n");
+		MARKER_D->emit_fail(me, "零錢不夠");
 		return 1;
 	}
 
@@ -68,8 +72,12 @@ int main(object me, string arg)
 		coin->set_amount(price);
 		coin->move(me);
 		write("交易失敗，錢已退還。\n");
+		MARKER_D->emit_fail(me, "交易失敗，錢已退還");
+		MARKER_D->emit_status(me);
 		return 1;
 	}
+	MARKER_D->emit_ok(me, "買下" + item);
+	MARKER_D->emit_status(me);
 	return 1;
 }
 

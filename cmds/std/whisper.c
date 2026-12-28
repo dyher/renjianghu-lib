@@ -20,8 +20,10 @@ int main(object me, string arg)
 	tell_room( environment(me), me->name() + "在" + ob->name()
 		+ "耳邊小聲地說了些話。\n", ({ me, ob }) );
 	if( !userp(ob) ) ob->relay_whisper(me, msg);
-	else
+	else {
 		tell_object( ob, GRN + me->name() + "在你的耳邊悄聲說道：" + msg + "\n" NOR);
+		MARKER_D->emit_chat(({ ob, me }), 3001, me->name(), msg);
+	}
 	return 1;
 }
 

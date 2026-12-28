@@ -34,7 +34,8 @@ int main(object me, string arg)
 	}
 
 	ob = present(item, me);
-	if( !ob ) { write("你身上沒有「" + item + "」。\n"); return 1; }
+	if( !ob ) { write("你身上沒有「" + item + "」。\n");
+		MARKER_D->emit_fail(me, "身上沒有" + item); return 1; }
 
 	if( !objectp(owner = find_vendor(me, targ)) ) {
 		write(targ ? "你要賣給誰？\n"
@@ -49,31 +50,39 @@ int main(object me, string arg)
 	price = owner->query_sell_price(ob);
 	if( price == -1 ) {
 		write(owner->name() + "：我是不收這個的。\n");
+		MARKER_D->emit_fail(me, "對方不收這個");
 		return 1;
 	}
 	if( price == -2 ) {
 		write(owner->name() + "：這是便宜貨嘛！我是不收的。\n");
+		MARKER_D->emit_fail(me, "對方不收這個");
 		return 1;
 	}
 	if( price == -3 ) {
 		write(owner->name() + "：沒有人會收這個的！\n");
+		MARKER_D->emit_fail(me, "對方不收這個");
 		return 1;
 	}
 	if( price == -4 ) {
 		write("這項物品正在使用中，先卸下再賣。\n");
+		MARKER_D->emit_fail(me, "對方不收這個");
 		return 1;
 	}
 	if( price < 1 ) {
 		write(owner->name() + "不收這個。\n");
+		MARKER_D->emit_fail(me, owner->name() + "不收這個");
 		return 1;
 	}
 
 	message_vision("$N把一" + ob->query("unit") + ob->query("name")
 		+ "賣給$n，得了 " + price + " 文錢。\n", me, owner);
+	MARKER_D->emit_item(me, ob, 0);
 	destruct(ob);
 	coin = new("/obj/money/coin");
 	coin->set_amount(price);
 	coin->move(me);
+	MARKER_D->emit_ok(me, "賣出" + item);
+	MARKER_D->emit_status(me);
 	return 1;
 }
 

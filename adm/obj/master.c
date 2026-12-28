@@ -17,6 +17,16 @@ object connect(int port)
 
     err = catch(login_ob = new(LOGIN_OB));
 
+    // 標記 adapter：websocket 8888 走 marker 表現，其餘（telnet）走 text。
+    // 先綁在 login_ob，logind enter_world/reconnect 時轉移到 user 物件。
+    // 注意：現行 LithosNet driver connect(port) 一律傳 0（2026-12-28
+    // 實測 WS/telnet 皆 0），此時預設 text，www 登入後送 "marker on"
+    // 顯式開啟（cmds/usr/marker.c）；driver 修好 port 後自動綁定。
+    if( login_ob ) {
+        login_ob->set_temp("present_mode", port == 8888 ? "marker" : "text");
+        login_ob->set_temp("connect_port", port);
+    }
+
     if (err) {
         write("現在有人正在修改使用者連線部份的程式，請待會再來。\n");
         write(err);

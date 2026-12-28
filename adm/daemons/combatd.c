@@ -425,6 +425,15 @@ your["learned_points"] < 100 )
 
         message_vision(result, me, victim );
 
+        // 標記 adapter：戰鬥數據/敘述分流（敘述先代入 $N/$n 名字；
+        // damage 為 RESULT_DODGE/PARRY 負值時 markerd 歸零）。
+        {
+                string fight_text;
+                fight_text = replace_string(result, "$N", me->name());
+                fight_text = replace_string(fight_text, "$n", victim->name());
+                MARKER_D->emit_combat(me, victim, damage, fight_text);
+        }
+
         if( wizardp(me) && (string)me->query("env/combat")=="verbose" ) {
                 if( damage > 0 )
                         tell_object(me, sprintf( GRN 

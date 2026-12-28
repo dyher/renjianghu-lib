@@ -51,6 +51,7 @@ int main(object me, string arg)
         my["water"], ob->max_water_capacity(),
         HIM,
         my["combat_exp"] );
+	if( ob == me ) MARKER_D->emit_status(me);
 	return 1;
 }
  

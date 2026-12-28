@@ -19,6 +19,7 @@ int main(object me, string arg)
 	write( CYN "你說道：" + arg + "\n" NOR);
 	message("sound", CYN + me->name() + "說道：" +  arg + "\n" NOR,
 		environment(me), me);
+	MARKER_D->emit_chat_room(environment(me), 3007, me->name(), arg);
 
 	// The mudlib interface of say
 	all_inventory(environment(me))->relay_say(me, arg);

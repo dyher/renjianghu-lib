@@ -23,6 +23,13 @@ int main(object me, string arg)
 	}
 
 	obj = find_player(target);
+	if( !obj ) {
+		object *usr;
+		int i;
+		usr = users();
+		for(i = 0; i < sizeof(usr); i++)
+			if( usr[i]->query("id") == target ) { obj = usr[i]; break; }
+	}
 	if(!obj || !me->visible(obj)) return notify_fail("沒有這個人....。\n");
 
 	write(GRN "你告訴" + obj->name(1) + "：" + msg + "\n" NOR);
@@ -30,6 +37,7 @@ int main(object me, string arg)
 		me->name(1)+"("+me->query("id")+")", msg));
 
 	obj->set_temp("reply", me->query("id"));
+	MARKER_D->emit_chat(({ obj, me }), 3001, me->name(), msg);
 	return 1;
 }
 

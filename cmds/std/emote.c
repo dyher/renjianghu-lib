@@ -15,11 +15,14 @@ int main(object me, string str)
         write(CYN"你看起來表情豐富。\n"NOR);
         tell_room(environment(me), CYN+(string)me->name()+
 		"看起來表情豐富。\n" +NOR, me);
+        MARKER_D->emit_chat_room(environment(me), 3080, me->name(),
+            "看起來表情豐富。");
         return 1;
     }
     write(CYN"你"+str+"\n"NOR);
     tell_room(environment(me), CYN+(wizardp(me)? "":"->")+(string)me->name()+
         str+"\n"+NOR, me);
+    MARKER_D->emit_chat_room(environment(me), 3080, me->name(), str);
     return 1;
 }
  

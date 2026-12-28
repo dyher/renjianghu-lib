@@ -359,6 +359,10 @@ varargs void enter_world(object ob, object user, int silent)
 
         user->set_temp("link_ob", ob);
         ob->set_temp("body_ob", user);
+        // 標記 adapter：present_mode 由 login_ob 轉移到 user（exec 前後皆可，
+        // temp 不存檔；須在 user->move 進世界前就定位，move 埋點才送得出）。
+        user->set_temp("present_mode",
+                ob->query_temp("present_mode") || "text");
         exec(user, ob);
 
         write("目前權限：" + wizhood(user) + "\n");
@@ -422,12 +426,17 @@ varargs void enter_world(object ob, object user, int silent)
                 sprintf("%s由%s連線進入。", user->name(),
 query_ip_name(user)) );
         UPDATE_D->check_user(user);
+        // 標記 adapter：進世界送 $1006$+$1014$+$7900$（marker 連線才送；
+        // move 埋點已送過時重送一次無害，確保 silent/void 落點也同步）。
+        if( environment(user) ) MARKER_D->emit_snapshot(user);
 }
 
 varargs void reconnect(object ob, object user, int silent)
 {
         user->set_temp("link_ob", ob);
         ob->set_temp("body_ob", user);
+        user->set_temp("present_mode",
+                ob->query_temp("present_mode") || "text");
         exec(user, ob);
 
         user->reconnect();
@@ -440,6 +449,7 @@ varargs void reconnect(object ob, object user, int silent)
                 sprintf("%s由%s重新連線進入。", user->query("name"),
 query_ip_name(user)) );
         UPDATE_D->check_user(user);
+        if( environment(user) ) MARKER_D->emit_snapshot(user);
 }
 
 int check_legal_id(string id)

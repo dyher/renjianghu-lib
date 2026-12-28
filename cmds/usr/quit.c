@@ -44,6 +44,7 @@ int main(object me, string arg)
 	}
 
 	write("歡迎下次再來！\n");
+	MARKER_D->emit_leave(me);
 	message("system", me->name() + "離開遊戲。\n", environment(me), me);
 
 	CHANNEL_D->do_channel(this_object(), "sys",

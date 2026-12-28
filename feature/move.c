@@ -45,7 +45,7 @@ nomask int weight() { return weight + encumb; }
 
 varargs int move(mixed dest, int silently)
 {
-    object ob, env;
+    object ob, env, old_env;
 
     // If we are equipped, unequip first.
     if( query("equipped") && !this_object()->unequip() )
@@ -78,9 +78,23 @@ varargs int move(mixed dest, int silently)
     }
 
     // Move the object and update encumbrance
-    if( environment() ) environment()->add_encumbrance( - weight());
+    old_env = environment();
+    if( old_env ) old_env->add_encumbrance( - weight());
     move_object(ob);
     ob->add_encumbrance(weight());
+
+    // 標記 adapter 埋點（只送 marker 連線，telnet 不受影響）：
+    // 活物換房 -> 同房其他人收 $102$/$101$；物品進出玩家身上 ->
+    // 該玩家收 $3026$/$3025$（get/drop/give/buy/任務給物全經此路）。
+    if( living(this_object()) ) {
+        if( old_env != ob )
+            MARKER_D->emit_enter_leave(this_object(), old_env, ob);
+    } else if( !this_object()->is_character() && old_env != ob ) {
+        if( objectp(old_env) && interactive(old_env) )
+            MARKER_D->emit_item(old_env, this_object(), 0);
+        if( interactive(ob) )
+            MARKER_D->emit_item(ob, this_object(), 1);
+    }
 
     // If we are players, try look where we are.
     if( interactive(this_object())		// are we linkdead?
@@ -90,6 +104,8 @@ varargs int move(mixed dest, int silently)
             tell_object(ob, environment()->query("short") + "\n");
         else
             command("look");
+        // 標記 adapter：移動後送 $1006$+$1014$+$7900$ 同步 www 面板。
+        MARKER_D->emit_snapshot(this_object());
     }
 
     return 1;

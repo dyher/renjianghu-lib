@@ -40,6 +40,8 @@ int main(object me, string arg)
 		else result = look_item(me, obj);
 	} else result = look_room_item(me, arg);
 
+	// 標記 adapter：look 房間時同步 $1006$+$1014$+$7900$（marker 連線才送）。
+	if( !arg ) MARKER_D->emit_snapshot(me);
 	return result;
 }
 

@@ -159,6 +159,27 @@ message("channel:chat", BLU +"【閒聊】"+ str + "\n" NOR, users());
 
     if( objectp(target) ) target->relay_emote(me, verb);
 
+    // 標記 adapter：表情分流 $3080$，內容取 myself 句（已代入名字）。
+    {
+        string self_msg;
+        self_msg = emote[verb]["myself" + msg_postfix];
+        if( !stringp(self_msg) ) self_msg = emote[verb]["others" + msg_postfix];
+        if( stringp(self_msg) ) {
+            self_msg = replace_string(self_msg, "$N", me->name());
+            self_msg = replace_string(self_msg, "$P", gender_self(my_gender));
+            if( objectp(target) ) {
+                self_msg = replace_string(self_msg, "$n", target->name());
+                self_msg = replace_string(self_msg, "$p",
+                    gender_pronoun(target_gender));
+            }
+            if( chat_flag )
+                MARKER_D->emit_chat_all(3080, me->name(), self_msg);
+            else
+                MARKER_D->emit_chat_room(environment(me), 3080,
+                    me->name(), self_msg);
+        }
+    }
+
     return 1;
 }
 
