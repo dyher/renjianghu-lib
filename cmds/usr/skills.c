@@ -39,7 +39,9 @@ int main(object me, string arg)
 	object ob, *list, couple_ob;
 	mapping skl, lrn, map;
 	string *sname, *mapped,target,cardname;
-	int i, marry_flag;
+	int i, marry_flag, j;
+	mapping *mv;
+	string mv_names;
 
 	seteuid(getuid());
 
@@ -95,6 +97,13 @@ int main(object me, string arg)
 			skill_level(SKILL_D(sname[i])->type(), skl[sname[i]]),
 			skl[sname[i]], (int)lrn[sname[i]],
 		);
+		mv = 0;
+		if( !catch(mv = SKILL_D(sname[i])->query_rjh_moves()) && sizeof(mv) ) {
+			mv_names = "";
+			for(j=0; j<sizeof(mv); j++)
+				mv_names += (j ? "、" : "") + mv[j]["name"];
+			printf("    招式(%d)：%s\n", sizeof(mv), mv_names);
+		}
 	}
 	write("\n");
 	return 1;

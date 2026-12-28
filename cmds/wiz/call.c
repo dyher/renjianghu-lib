@@ -41,7 +41,7 @@ int main(object me, string arg)
 	args = explode(param, ",");
 	for(i=0; i<sizeof(args); i++) {
 		// This removes preceeding blanks and trailing blanks.
-		parse_command(args[i], environment(me), "%s", args[i]);
+		// parse_command 在本 driver 未實作，%s 形式為恆等，略過
 		if( sscanf(args[i], "%d", args[i]) ) continue;
 		if( sscanf(args[i], "\"%s\"", args[i]) ) continue;
 		//args[i] = restore_variable(args[i]);

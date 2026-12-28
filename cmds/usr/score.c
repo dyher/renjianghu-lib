@@ -27,6 +27,9 @@ int main(object me, string arg)
     string line, /*str,*/ skill_type;
     object weapon;
     int attack_points, dodge_points, parry_points;
+    object coin_ob, silver_ob, gold_ob;
+    string fam_name;
+    int rjh_shen, rjh_dex;
 
     seteuid(getuid(me));
 
@@ -126,6 +129,29 @@ int main(object me, string arg)
         (1 + (int)ob->query("learned_points")) * 100 / (1 + (int)ob->query("potential")) );
     line += sprintf(" 實戰經驗： " HIM "%d    " NOR, ob->query("combat_exp") );
     line += sprintf(" 綜合評價： " HIC "%d\n\n" NOR, ob->query("score") );
+
+    // RJH資訊板真值（原版 DrawPlayInfo 欄位；www/game.js 解析此段）
+    fam_name = ob->query("family/family_name");
+    if( !stringp(fam_name) || fam_name == "" || fam_name == "無門派" )
+        fam_name = "平民百姓";
+    rjh_shen = (int)ob->query("shen");
+    if( !rjh_shen ) rjh_shen = (int)ob->query("rjh_shen");
+    rjh_dex = (int)my["dex"];
+    if( !rjh_dex ) rjh_dex = (int)my["cps"]; // NPC 轉換時身法存 cps
+    coin_ob = present("coin_money", ob);
+    silver_ob = present("silver_money", ob);
+    gold_ob = present("gold_money", ob);
+    line += sprintf(" 門派：%s\n", fam_name);
+    line += sprintf(" 年齡：%d 臂力：%d 悟性：%d 根骨：%d 身法：%d\n",
+        (int)my["age"], (int)my["str"], (int)my["int"], (int)my["con"], rjh_dex);
+    line += sprintf(" 銅錢：%d 白銀：%d 黃金：%d\n",
+        coin_ob ? (int)coin_ob->query_amount() : 0,
+        silver_ob ? (int)silver_ob->query_amount() : 0,
+        gold_ob ? (int)gold_ob->query_amount() : 0);
+    line += sprintf(" 正邪：%d 飢餓：%d/%d 口渴：%d/%d\n",
+        rjh_shen, (int)my["food"], ob->max_food_capacity(),
+        (int)my["water"], ob->max_water_capacity());
+    line += sprintf(" 殺NPC：%d 殺玩家：%d\n", (int)my["MKS"], (int)my["PKS"]);
 
     write(line);
     return 1;

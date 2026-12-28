@@ -343,6 +343,12 @@ private init_new_player(object user)
         user->set("food", user->max_food_capacity());
         user->set("water", user->max_water_capacity());
 
+        // RJH預設（資訊板欄位：身法 dex 鏡像 cps、正邪 shen、殺數）
+        user->set("dex", user->query("cps"));
+        user->set("shen", 0);
+        user->set("rjh_shen", 0);
+        user->set("MKS", 0);
+        user->set("PKS", 0);
         user->set("channels", ({ "chat" }) );
 }
 
@@ -357,6 +363,14 @@ varargs void enter_world(object ob, object user, int silent)
 
         write("目前權限：" + wizhood(user) + "\n");
         user->setup();
+        // RJH預設補齊舊玩家缺欄位（不覆寫已有值）
+        if( undefinedp(user->query("dex", 1)) ) user->set("dex", (int)user->query("cps"));
+        if( undefinedp(user->query("shen", 1)) ) user->set("shen", (int)user->query("rjh_shen"));
+        if( undefinedp(user->query("rjh_shen", 1)) ) user->set("rjh_shen", (int)user->query("shen"));
+        if( undefinedp(user->query("MKS", 1)) ) user->set("MKS", 0);
+        if( undefinedp(user->query("PKS", 1)) ) user->set("PKS", 0);
+        if( undefinedp(user->query("food", 1)) || ((int)user->query("food") <= 0 && user->query("gift_tag")) ) user->set("food", user->max_food_capacity());
+        if( undefinedp(user->query("water", 1)) || ((int)user->query("water") <= 0 && user->query("gift_tag")) ) user->set("water", user->max_water_capacity());
 
         // In case of new player, we save them here right aftre setup
         // compeleted.

@@ -47,6 +47,13 @@ int main(object me, string arg)
       for(i=0; i<sizeof(id); i++) {
         msg += sprintf("※『%s』\n", id[i] );
       }
+      // 人在江湖 Event 可見關鍵字（AskType=1）一併列出
+      if( stringp(ob->query("rjh_event")) && ob->query("rjh_event") != "無" ) {
+        string *evkw = RJH_EVENT_D->query_event_keywords(ob->query("rjh_event"), 1);
+        for(i=0; i<sizeof(evkw); i++)
+          if( member_array(evkw[i], id) == -1 )
+            msg += sprintf("※『%s』\n", evkw[i] );
+      }
       write(msg);
       return 1;
     } else {
@@ -68,8 +75,20 @@ int main(object me, string arg)
     return 1;
   }
 
+  // 人在江湖 Event 事件引擎優先：命中事件關鍵字走條件/動作，否則落 inquiry
+  {
+    string evtopic = topic;
+    if( strlen(evtopic) > 2 && evtopic[0] == '['
+        && evtopic[strlen(evtopic)-1] == ']' )
+      evtopic = evtopic[1..<2];
+    if( RJH_EVENT_D->do_event_ask(me, ob, evtopic) )
+      return 1;
+  }
+
   if( msg = ob->query("inquiry/" + topic) ) {
     if( stringp(msg) ) {
+        // inquiry 文字副作用標記（如「(拿到功德箱gongdebox)」）真生效
+        msg = RJH_EVENT_D->process_inquiry(me, ob, topic, msg);
         message_vision( CYN "$N說道：" + msg + "\n" NOR, ob);
         return 1;
     } else if( arrayp(msg) ) {

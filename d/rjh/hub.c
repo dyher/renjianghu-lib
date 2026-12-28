@@ -60,8 +60,9 @@ void init()
         me->set("shen", 0);
         w = new("/obj/rjh/weapon/changjian");
         if( objectp(w) ) { w->move(me); w->wield(); }
-        c = new("/obj/rjh/equip/tiejia");
-        if( !objectp(c) ) c = new("/obj/cloth");
+        // 新手護甲改布衣：鐵甲 20000+長劍 9000+登入布衣 3000 超過
+        // 新玩家負重（臂力30*1000），會擋住任務給物（家書等）。
+        c = new("/obj/cloth");
         if( objectp(c) ) { c->move(me); c->wear(); }
         me->set_skill("rjh-sword-emei", 15);
         me->map_skill("sword", "rjh-sword-emei");

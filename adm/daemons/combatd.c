@@ -35,6 +35,8 @@ string *winner_msg = ({
         CYN "\n$n向後一縱，躬身做揖說道：閣下武藝不凡，果然高明！\n\n" NOR,
 });
 
+void winner_reward(object killer, object victim);
+
 void create()
 {
         seteuid(getuid());
@@ -215,8 +217,15 @@ parry_skill;
         //
         action = me->query("actions");
         if( !mapp(action) ) {
+                // actions 可能是 (: call_other, SKILL_D, "query_action" :) 函式指標，
+                // dbase query 的 evaluate 未必求值，明確 evaluate(me, weapon)。
+                mixed raw_action;
                 me->reset_action();
-                action = me->query("action");
+                raw_action = me->query("actions", 1);
+                if( functionp(raw_action) )
+                        action = evaluate(raw_action, me, weapon);
+                else
+                        action = me->query("actions");
                 if( !mapp(action) ) {
                         CHANNEL_D->do_channel( this_object(), "sys",
                                 sprintf("%s(%s): bad action = %O",
@@ -438,6 +447,8 @@ your["learned_points"] < 100 )
                         victim->remove_enemy(me);
                         message_vision( 
 winner_msg[random(sizeof(winner_msg))], me, victim);
+                        // 切磋勝（原版 combat.cpp Fight Win）：觸發 _fightwin 事件
+                        winner_reward(me, victim);
                 }
         }
 
@@ -649,6 +660,12 @@ ob);
 void winner_reward(object killer, object victim)
 {
         killer->defeated_enemy(victim);
+        // 人在江湖 Event hook（原版 combat.cpp Fight Win/Lost）：
+        // 切磋打昏事件 NPC -> _fightwin；事件 NPC 打昏玩家 -> _fightlost（資料無定義即無效）
+        if( userp(killer) && !userp(victim) )
+                catch(RJH_EVENT_D->do_event_internal(killer, victim, "_fightwin"));
+        else if( userp(victim) && !userp(killer) )
+                catch(RJH_EVENT_D->do_event_internal(victim, killer, "_fightlost"));
 }
 
 void killer_reward(object killer, object victim)
@@ -663,6 +680,13 @@ void killer_reward(object killer, object victim)
 
         // Call the mudlib killer apply.
         killer->killed_enemy(victim);
+
+        // 人在江湖 Event hook（原版 combat.cpp Kill Win/Lost）：
+        // 擊殺事件 NPC -> _killwin；事件 NPC 擊殺玩家 -> _killlost（資料無定義即無效）
+        if( userp(killer) && !userp(victim) )
+                catch(RJH_EVENT_D->do_event_internal(killer, victim, "_killwin"));
+        else if( userp(victim) && !userp(killer) )
+                catch(RJH_EVENT_D->do_event_internal(victim, killer, "_killlost"));
 
 	// added in July 21th, Lingr
 	if ( !killer->is_living()  && objectp(killer->query("possessed"))) 
