@@ -11,6 +11,7 @@ mapping *rjh_moves = ({
     ([ "name": "雨霧遮地", "force": 200, "damage": 600, "dodge": 60, "parry": 60, "level": 120, "type": "割傷", "action": "$N揮舞$w，使出一招「雨霧遮地」，上劈下撩，左擋右開，齊齊罩向$n" ]),
     ([ "name": "迷霧山城", "force": 200, "damage": 700, "dodge": 60, "parry": 60, "level": 150, "type": "割傷", "action": "$N盤身駐地，一招「迷霧山城」，$w大開大闔，向$n的全身涌去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

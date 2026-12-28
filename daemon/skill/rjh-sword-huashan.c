@@ -9,6 +9,7 @@ mapping *rjh_moves = ({
     ([ "name": "白虹貫日", "force": 340, "damage": 350, "dodge": 80, "parry": 90, "level": 50, "type": "刺傷", "action": "$N向前跨上一步，手中$w使出「白虹貫日」直刺$n的$l" ]),
     ([ "name": "蒼松迎客", "force": 440, "damage": 400, "dodge": 70, "parry": 80, "level": 70, "type": "割傷", "action": "$N手中的$w一晃，使出「蒼松迎客」直刺$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

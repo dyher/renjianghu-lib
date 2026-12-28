@@ -11,6 +11,7 @@ mapping *rjh_moves = ({
     ([ "name": "仙女散花", "force": 170, "damage": 400, "dodge": 30, "parry": 70, "level": 100, "type": "刺傷", "action": "$N舞動$w,一招「仙女散花」夾著閃閃劍光刺向$w" ]),
     ([ "name": "浩氣清英", "force": 170, "damage": 450, "dodge": 30, "parry": 70, "level": 130, "type": "割傷", "action": "$N身形一轉，一招「浩氣清英」$w斬向$w" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

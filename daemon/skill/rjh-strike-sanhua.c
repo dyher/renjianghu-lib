@@ -8,6 +8,7 @@ mapping *rjh_moves = ({
     ([ "name": "秋酣菊霜清", "force": 200, "damage": 110, "dodge": 80, "parry": 80, "level": 20, "type": "瘀傷", "action": "$N身形一變，使一式「秋酣菊霜清」，雙掌帶著蕭剎的勁氣，猛地擊往$n的$l" ]),
     ([ "name": "冬臥聽梅吟", "force": 250, "damage": 110, "dodge": 60, "parry": 60, "level": 30, "type": "瘀傷", "action": "$N突地一招「冬臥聽梅吟」，雙掌挾著一陣風雷之勢，猛地劈往$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

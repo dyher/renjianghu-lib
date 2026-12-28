@@ -10,6 +10,7 @@ mapping *rjh_moves = ({
     ([ "name": "無色無相", "force": 130, "damage": 290, "dodge": 90, "parry": 90, "level": 60, "type": "割傷", "action": "$N手中$w一沉，一招「無色無相」，雙手持刃攔腰反切，砍向$n的胸口" ]),
     ([ "name": "萬劫不復", "force": 150, "damage": 330, "dodge": 80, "parry": 80, "level": 80, "type": "割傷", "action": "$N揮舞$w，使出一招「萬劫不復」，上劈下撩，左擋右開，齊齊罩向$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

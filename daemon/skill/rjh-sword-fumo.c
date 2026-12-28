@@ -12,6 +12,7 @@ mapping *rjh_moves = ({
     ([ "name": "雷針勢", "force": 200, "damage": 450, "dodge": 70, "parry": 60, "level": 60, "type": "割傷", "action": "$N運氣施出「雷針勢」，$w劍尖逼出一道青芒，閃電般破空射向$n的$l" ]),
     ([ "name": "龍吞勢", "force": 230, "damage": 500, "dodge": 70, "parry": 50, "level": 70, "type": "割傷", "action": "$N雙腿半屈半蹲，一式「龍吞勢」，劍尖劃出無數圓圈，狂風驟起，籠罩天地" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

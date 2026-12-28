@@ -5,6 +5,11 @@ inherit SKILL;
 mapping *rjh_moves = ({
     ([ "name": "峨眉身法", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$n漫不經心的向左邁出一步，剛好避過$N使出「峨眉身法」的凌厲攻勢。" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 Step_Lingbo.txt：招式 0 招、輕功數 9、招架數 0（原版無招式表，rjh_moves 為通用佔位一招）
+int query_rjh_dodge_num() { return 9; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

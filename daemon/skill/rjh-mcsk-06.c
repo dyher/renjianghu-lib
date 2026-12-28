@@ -10,6 +10,7 @@ mapping *rjh_moves = ({
     ([ "name": "淚潸名求知", "force": 250, "damage": 400, "dodge": 40, "parry": 30, "level": 100, "type": "瘀傷", "action": "$N殺氣乍現，便似繁星點點般從空而降，「淚潸名求知」擊向$n的$l" ]),
     ([ "name": "橫死名不歸", "force": 350, "damage": 650, "dodge": 30, "parry": 20, "level": 160, "type": "重傷", "action": "$N插$w入土三吋，雙手一鬆，雙眼一閉，一道無相劍氣「橫死名不歸」直向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

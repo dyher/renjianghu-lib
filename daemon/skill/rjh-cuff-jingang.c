@@ -12,6 +12,7 @@ mapping *rjh_moves = ({
     ([ "name": "天龍唱", "force": 450, "damage": 200, "dodge": 80, "parry": 80, "level": 70, "type": "瘀傷", "action": "$N拳式大開大闔，一招威力剛猛的「天龍唱」向$n的$l擊去" ]),
     ([ "name": "如來笑", "force": 550, "damage": 230, "dodge": 70, "parry": 70, "level": 90, "type": "瘀傷", "action": "$N幻化出無數拳影，施展出「如來笑」朝$n的$l擊去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

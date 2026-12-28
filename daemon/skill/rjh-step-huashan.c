@@ -5,6 +5,11 @@ inherit SKILL;
 mapping *rjh_moves = ({
     ([ "name": "華山身法", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$n一式「巨鵬亮翅」，兩臂鵬舉如翼，在剌剌風聲中，從$N頭頂橫躍而過。" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 Step_Huashan.txt：招式 0 招、輕功數 9、招架數 0（原版無招式表，rjh_moves 為通用佔位一招）
+int query_rjh_dodge_num() { return 9; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

@@ -12,6 +12,7 @@ mapping *rjh_moves = ({
     ([ "name": "大慈大悲", "force": 130, "damage": 340, "dodge": 90, "parry": 90, "level": 60, "type": "割傷", "action": "$N一招「大慈大悲」，左腳躍步落地，$w順勢往前，挾風聲劈向$n的$l" ]),
     ([ "name": "普渡眾生", "force": 150, "damage": 400, "dodge": 80, "parry": 80, "level": 70, "type": "割傷", "action": "$N盤身駐地，一招「普渡眾生」，揮出一片流光般的刀影，向$n的全身衝去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

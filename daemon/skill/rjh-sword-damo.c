@@ -12,6 +12,7 @@ mapping *rjh_moves = ({
     ([ "name": "千里一葦去", "force": 150, "damage": 410, "dodge": 80, "parry": 90, "level": 60, "type": "割傷", "action": "$N左指凌空虛點，右手$w逼出丈許雪亮劍芒，一式「千里一葦去」刺向$n的$l" ]),
     ([ "name": "禪心頓自明", "force": 160, "damage": 500, "dodge": 70, "parry": 70, "level": 80, "type": "割傷", "action": "$N合掌跌坐，一式「禪心頓自明」，$w自懷中躍出，如疾電般射向$n的胸口" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

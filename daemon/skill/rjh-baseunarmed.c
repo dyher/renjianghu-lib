@@ -2,9 +2,19 @@
 #include <ansi.h>
 inherit SKILL;
 
+// 原版 BaseUnarmed.txt 招式表全量 5 招（原版無招名，以序號命名；數值原值）
 mapping *rjh_moves = ({
-    ([ "name": "基本拳腳", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N使出「基本拳腳」揮拳攻擊$n的$l" ])
+    ([ "name": "基本拳腳·1", "force": 0, "damage": 50, "dodge": 100, "parry": 100, "level": 0, "type": "瘀傷", "action": "$N一式「基本拳腳·1」，拳腳並施，擊向$n的$l" ]),
+    ([ "name": "基本拳腳·2", "force": 0, "damage": 60, "dodge": 100, "parry": 100, "level": 0, "type": "抓傷", "action": "$N一式「基本拳腳·2」，拳腳並施，攻向$n的$l" ]),
+    ([ "name": "基本拳腳·3", "force": 0, "damage": 70, "dodge": 100, "parry": 100, "level": 0, "type": "瘀傷", "action": "$N一式「基本拳腳·3」，拳腳並施，擊向$n的$l" ]),
+    ([ "name": "基本拳腳·4", "force": 0, "damage": 80, "dodge": 100, "parry": 100, "level": 0, "type": "瘀傷", "action": "$N一式「基本拳腳·4」，拳腳並施，擊向$n的$l" ]),
+    ([ "name": "基本拳腳·5", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "瘀傷", "action": "$N一式「基本拳腳·5」，拳腳並施，擊向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 BaseUnarmed.txt：招式 5 招、輕功數 0、招架數 0
+int query_rjh_dodge_num() { return 0; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

@@ -14,6 +14,7 @@ mapping *rjh_moves = ({
     ([ "name": "風伴流雲", "force": 500, "damage": 120, "dodge": 80, "parry": 80, "level": 80, "type": "瘀傷", "action": "$N一式「風伴流雲」，雙掌縵妙地一陣揮舞，不覺已擊到$n的$l上" ]),
     ([ "name": "煙雨飄渺", "force": 550, "damage": 120, "dodge": 80, "parry": 80, "level": 100, "type": "瘀傷", "action": "$N一式「煙雨飄渺」，身形凝立不動，雙掌一高一低，看似簡單，卻令$n無法躲閃" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

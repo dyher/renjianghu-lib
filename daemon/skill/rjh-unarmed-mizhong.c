@@ -10,6 +10,7 @@ mapping *rjh_moves = ({
     ([ "name": "萬念皆是空", "force": 300, "damage": 320, "dodge": 70, "parry": 70, "level": 40, "type": "瘀傷", "action": "$N左掌立于胸前，右掌推出，一招「萬念皆是空」擊向$n$l" ]),
     ([ "name": "佛雲以殺止殺", "force": 350, "damage": 350, "dodge": 60, "parry": 60, "level": 50, "type": "瘀傷", "action": "$N使出「佛雲以殺止殺」，身形凌空飛起，從空中當頭向$n的$l出掌攻擊" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

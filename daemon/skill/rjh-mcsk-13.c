@@ -21,6 +21,7 @@ mapping *rjh_moves = ({
     ([ "name": "呆若木雞", "force": 750, "damage": 340, "dodge": 50, "parry": 30, "level": 200, "type": "內傷", "action": "$N使出一式呆若木雞，一動也不動的站在原地，令$n百思不解，突然$N大吼一聲右掌帶著剛猛之勁往$n的$l拍去" ]),
     ([ "name": "魂不守舍，若有所失", "force": 900, "damage": 350, "dodge": 50, "parry": 30, "level": 250, "type": "內傷", "action": "$N使出「魂不守舍，若有所失」忽然想起終日心中忐忑的心上人，霎時雙手下放，雙目緊閉，以畢生之功力聚於天地，猛然一道混天正氣射入$n體內" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

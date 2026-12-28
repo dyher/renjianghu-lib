@@ -14,6 +14,7 @@ mapping *rjh_moves = ({
     ([ "name": "冰谷初虹", "force": 150, "damage": 450, "dodge": 60, "parry": 60, "level": 80, "type": "瘀傷", "action": "$N手中$w中宮直進，一式「冰谷初虹」對準$n的$l點去" ]),
     ([ "name": "峰回路轉", "force": 200, "damage": 550, "dodge": 50, "parry": 50, "level": 100, "type": "瘀傷", "action": "$N一招「峰回路轉」，$w左右迂回向$n的$l點去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

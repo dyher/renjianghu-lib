@@ -8,6 +8,7 @@ mapping *rjh_moves = ({
     ([ "name": "亦陽亦陰", "force": 450, "damage": 10, "dodge": 10, "parry": 0, "level": 160, "type": "小傷", "action": "$N使出「亦陽亦陰」，$n反身以對，只見四周殺氣四起，硬是逼退了全部的攻擊。" ]),
     ([ "name": "乾坤易九天", "force": 650, "damage": 10, "dodge": 10, "parry": 0, "level": 240, "type": "小傷", "action": "$N使出「乾坤易九天」，$n左乾右坤，對於對方的攻擊一一擋開，硬是化解的攻勢。" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

@@ -14,6 +14,7 @@ mapping *rjh_moves = ({
     ([ "name": "三陽開泰", "force": 700, "damage": 100, "dodge": 60, "parry": 60, "level": 300, "type": "癱瘓", "action": "$N使出一式「三陽開泰」，雙手齊出，一手三道金光出現在$n得眼前，向$n的$l貫穿而去去" ]),
     ([ "name": "九陽滅天", "force": 900, "damage": 300, "dodge": 60, "parry": 60, "level": 350, "type": "癱瘓", "action": "$N一躍飛天，使出一式「九陽滅天」，數十道氣劍指，如九陽皆落般，密密麻麻包圍著$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

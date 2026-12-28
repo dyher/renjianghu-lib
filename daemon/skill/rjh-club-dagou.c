@@ -9,6 +9,7 @@ mapping *rjh_moves = ({
     ([ "name": "撥狗朝天", "force": 120, "damage": 300, "dodge": 80, "parry": 90, "level": 50, "type": "瘀傷", "action": "$N施出「撥狗朝天」，$w由下往上向$n撩去" ]),
     ([ "name": "天下無狗", "force": 150, "damage": 400, "dodge": 70, "parry": 90, "level": 60, "type": "瘀傷", "action": "$N眼中射出一道青芒，手中$w使出「天下無狗」，劈天蓋地般攻向$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

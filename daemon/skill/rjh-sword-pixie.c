@@ -16,6 +16,7 @@ mapping *rjh_moves = ({
     ([ "name": "飛身躍起", "force": 220, "damage": 550, "dodge": 70, "parry": 60, "level": 130, "type": "刺傷", "action": "$N飛身躍起，$n抬眼一望，但見得$N從天直落而下，手中$w刺向$n的$l" ]),
     ([ "name": "腰枝猛擺", "force": 230, "damage": 700, "dodge": 60, "parry": 50, "level": 150, "type": "刺傷", "action": "$N腰枝猛擺，$n眼前仿佛突然出現了七八個$N，七八只$w一起刺向$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

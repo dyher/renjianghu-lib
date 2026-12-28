@@ -14,6 +14,7 @@ mapping *rjh_moves = ({
     ([ "name": "抱頭鼠竄", "force": 400, "damage": 130, "dodge": 90, "parry": 90, "level": 70, "type": "瘀傷", "action": "$N一式「抱頭鼠竄」，步法散亂地一陣亂竄，不覺已擊到$n的$l上" ]),
     ([ "name": "七嘴八舌", "force": 400, "damage": 130, "dodge": 80, "parry": 80, "level": 80, "type": "瘀傷", "action": "$N一式「七嘴八舌」，身形凝立不動，舌頭一伸一吐，看似簡單，卻令$n無法躲閃" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

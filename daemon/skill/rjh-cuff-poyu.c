@@ -11,6 +11,7 @@ mapping *rjh_moves = ({
     ([ "name": "封閉手", "force": 300, "damage": 170, "dodge": 100, "parry": 100, "level": 50, "type": "瘀傷", "action": "$N雙拳劃弧，一記「金剛摯尾」，掌出如電，一下子切到$n的手上" ]),
     ([ "name": "粉石碎玉", "force": 350, "damage": 200, "dodge": 90, "parry": 90, "level": 60, "type": "瘀傷", "action": "$N施出「封閉手」，雙拳拳出如風，同時打向$n頭，胸，腹三處要害" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

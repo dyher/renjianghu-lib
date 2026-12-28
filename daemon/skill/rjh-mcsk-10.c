@@ -10,6 +10,7 @@ mapping *rjh_moves = ({
     ([ "name": "化氣使棍法", "force": 250, "damage": 220, "dodge": 120, "parry": 100, "level": 100, "type": "瘀傷", "action": "$N使出一招「化氣使棍法」，攻向$n要害" ]),
     ([ "name": "一驅九鞭法", "force": 300, "damage": 250, "dodge": 120, "parry": 120, "level": 130, "type": "瘀傷", "action": "$N使出一招「一驅九鞭法」，攻向$n要害" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

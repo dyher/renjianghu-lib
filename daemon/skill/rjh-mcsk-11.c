@@ -10,6 +10,7 @@ mapping *rjh_moves = ({
     ([ "name": "冰凍三尺", "force": 600, "damage": 300, "dodge": 70, "parry": 90, "level": 110, "type": "瘀傷", "action": "$N使出「冰凍三尺」以氣慣拳，一掌數倍，往$n的$l轟去" ]),
     ([ "name": "九天之寒", "force": 650, "damage": 350, "dodge": 60, "parry": 70, "level": 140, "type": "瘀傷", "action": "$N使出「九天之寒」一躍數丈，急催全身內力，九天寒氣向下狂壓$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

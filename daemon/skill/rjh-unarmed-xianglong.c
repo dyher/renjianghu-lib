@@ -22,6 +22,7 @@ mapping *rjh_moves = ({
     ([ "name": "損則有孚", "force": 850, "damage": 300, "dodge": 70, "parry": 70, "level": 150, "type": "重擊", "action": "$N使出「損則有孚」，雙掌軟綿綿地拍向$n的$l" ]),
     ([ "name": "亢龍有悔", "force": 870, "damage": 350, "dodge": 60, "parry": 60, "level": 160, "type": "重擊", "action": "$N雙掌平平提到胸前，神色沉重的緩緩施出「亢龍有悔」推向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

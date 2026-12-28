@@ -13,6 +13,7 @@ mapping *rjh_moves = ({
     ([ "name": "月如無恨月常圓", "force": 130, "damage": 250, "dodge": 50, "parry": 50, "level": 70, "type": "瘀傷", "action": "$N揚扇一式「月如無恨月常圓」$w幻成無數道月弧，隨幽怨一股灌向$n的$l！" ]),
     ([ "name": "朝起初揚照殘月", "force": 150, "damage": 300, "dodge": 45, "parry": 45, "level": 80, "type": "瘀傷", "action": "$N以「朝起初揚照殘月」扇訣，令$w內的日月之氣交爭。激起一股澎湃的大能湧向$n去！" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

@@ -2,9 +2,23 @@
 #include <ansi.h>
 inherit SKILL;
 
+// 原版 BaseShort.txt 招式表全量 9 招（原版無招名，以序號命名；數值原值）
 mapping *rjh_moves = ({
-    ([ "name": "基本短兵", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N使出「基本短兵」揮動$w，斬向$n的$l" ])
+    ([ "name": "基本短兵·1", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N手中$w一式「基本短兵·1」，貼身斬向$n的$l" ]),
+    ([ "name": "基本短兵·2", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N手中$w一式「基本短兵·2」，貼身斬向$n的$l" ]),
+    ([ "name": "基本短兵·3", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N手中$w一式「基本短兵·3」，貼身斬向$n的$l" ]),
+    ([ "name": "基本短兵·4", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N手中$w一式「基本短兵·4」，貼身斬向$n的$l" ]),
+    ([ "name": "基本短兵·5", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "刺傷", "action": "$N手中$w一式「基本短兵·5」，貼身刺向$n的$l" ]),
+    ([ "name": "基本短兵·6", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "刺傷", "action": "$N手中$w一式「基本短兵·6」，貼身刺向$n的$l" ]),
+    ([ "name": "基本短兵·7", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N手中$w一式「基本短兵·7」，貼身斬向$n的$l" ]),
+    ([ "name": "基本短兵·8", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N手中$w一式「基本短兵·8」，貼身砸向$n的$l" ]),
+    ([ "name": "基本短兵·9", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N手中$w一式「基本短兵·9」，貼身斬向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 BaseShort.txt：招式 9 招、輕功數 0、招架數 0
+int query_rjh_dodge_num() { return 0; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

@@ -31,6 +31,7 @@ mapping *rjh_moves = ({
     ([ "name": "大正至中", "force": 320, "damage": 320, "dodge": 10, "parry": 30, "level": 80, "type": "瘀傷", "action": "$N腰馬向下一沉，雙腳入土三寸。一招「大正至中」拳勢平平擊出，卻籠罩著$n上身要穴" ]),
     ([ "name": "成仁取義", "force": 320, "damage": 380, "dodge": 10, "parry": 30, "level": 80, "type": "瘀傷", "action": "$N澹然自若的一掌「成仁取義」將功力催谷至七孔泛血直拍而出，向$n的$l掃" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

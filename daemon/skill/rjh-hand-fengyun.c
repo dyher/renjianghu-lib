@@ -12,6 +12,7 @@ mapping *rjh_moves = ({
     ([ "name": "山高林密", "force": 300, "damage": 200, "dodge": 90, "parry": 90, "level": 60, "type": "瘀傷", "action": "$N疾風奔走產生無數殘影$n眼花遼亂$N開掌一式「山高林密」轟向$n的$l重擊" ]),
     ([ "name": "地老天荒", "force": 300, "damage": 200, "dodge": 90, "parry": 85, "level": 75, "type": "瘀傷", "action": "$N闔上雙眼，口中發出陣陣哀嚎順間地動天驚，$N一起手式大喊可惡的臭賊$n納命來，狂發一招※地老天荒※殺向$n過去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

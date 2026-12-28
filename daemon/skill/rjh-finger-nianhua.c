@@ -14,6 +14,7 @@ mapping *rjh_moves = ({
     ([ "name": "伽葉微笑", "force": 250, "damage": 450, "dodge": 60, "parry": 60, "level": 80, "type": "刺傷", "action": "$N口唸金剛經併除雜念，似緩實疾地隨手使出一式「伽葉微笑 」刺向$n的$l" ]),
     ([ "name": "佛祖拈花", "force": 250, "damage": 500, "dodge": 50, "parry": 50, "level": 90, "type": "刺傷", "action": "$N運功力貫指尖，戟指如劍，狂怒連續殺出一式「佛祖拈花」直朝$n的$l刺去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

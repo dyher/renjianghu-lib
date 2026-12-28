@@ -13,6 +13,7 @@ mapping *rjh_moves = ({
     ([ "name": "破箭式", "force": 200, "damage": 550, "dodge": 80, "parry": 70, "level": 120, "type": "刺傷", "action": "$N突然一招「破箭式」點向$n的$l，雖一劍卻暗藏無數後著，劍氣完全籠罩住$n" ]),
     ([ "name": "破氣式", "force": 230, "damage": 600, "dodge": 80, "parry": 45, "level": 150, "type": "刺傷", "action": "$N隨手一劍「破氣式」指向$n，落點正是$n的破綻所在，端的是神妙無倫，不可思議" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

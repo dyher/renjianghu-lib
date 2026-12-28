@@ -8,6 +8,7 @@ mapping *rjh_moves = ({
     ([ "name": "腐尸毒", "force": 420, "damage": 110, "dodge": 90, "parry": 90, "level": 30, "type": "瘀傷", "action": "$N將毒質運至右手，一招「腐尸毒」陰毒無比地抓向$n的$l" ]),
     ([ "name": "陰尸毒", "force": 450, "damage": 200, "dodge": 70, "parry": 70, "level": 50, "type": "瘀傷", "action": "$N使出「陰尸毒」的雙掌挾著一股腥臭之氣拍向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

@@ -5,6 +5,11 @@ inherit SKILL;
 mapping *rjh_moves = ({
     ([ "name": "摘星功", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$n一個「天外摘星」，躍起數尺，躲過了$N這一招。" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 Step_Zhaixing.txt：招式 0 招、輕功數 6、招架數 0（原版無招式表，rjh_moves 為通用佔位一招）
+int query_rjh_dodge_num() { return 6; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

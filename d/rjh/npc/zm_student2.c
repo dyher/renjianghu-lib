@@ -1,6 +1,7 @@
 // 藥童 (student2) - 人在江湖 NPC
 #include <ansi.h>
 inherit NPC;
+inherit F_VENDOR;
 void create()
 {
     set_name("藥童", ({ "student2", "student2" }));
@@ -54,6 +55,31 @@ void create()
     map_skill("unarmed", "rjh-shan-taihwa");
     set_skill("rjh-step-taihwa", 50);
     map_skill("dodge", "rjh-step-taihwa");
+    // === vendor 開始（原版 sale 事件轉換，tools/convert_vendor.py，勿手改）===
+    set("rjh_sale_event", "new_sale01.txt");
+    set("vendor_goods", ([
+        "jinchuangyao": "/obj/rjh/drug/jinchuangyao", // 金創藥
+        "taiwanbanana": "/obj/rjh/food/taiwanbanana", // 台灣爛香蕉
+        "fnew04": "/obj/rjh/food/fnew04", // 椰子
+        "fnew01": "/obj/rjh/food/fnew01", // 臭豆腐
+        "fnew02": "/obj/rjh/food/fnew02", // 香雞排
+        "gnew03": "/obj/rjh/drug/gnew03", // 老人茶
+        "gnew02": "/obj/rjh/drug/gnew02", // 雪靈芝
+        "gnew01": "/obj/rjh/drug/gnew01", // 天山玉露
+        "fnew03": "/obj/rjh/food/fnew03", // 關東煮
+    ]));
+    set("vendor_prices", ([
+        "jinchuangyao": 100, // 金創藥
+        "taiwanbanana": 60, // 台灣爛香蕉
+        "fnew04": 30, // 椰子
+        "fnew01": 30, // 臭豆腐
+        "fnew02": 35, // 香雞排
+        "gnew03": 2000, // 老人茶
+        "gnew02": 1500, // 雪靈芝
+        "gnew01": 500, // 天山玉露
+        "fnew03": 30, // 關東煮
+    ]));
+    // === vendor 結束 ===
     setup();
     if( clonep(this_object()) || 1 ) {
         carry_object("/obj/rjh/weapon/ironshan")->wield();

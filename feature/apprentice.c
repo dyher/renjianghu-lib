@@ -56,6 +56,20 @@ int recruit_apprentice(object ob)
 	if( ob->is_apprentice_of( this_object() ) )	return 0;
 	if( !mapp(my_family = query("family")) ) return 0;
 
+	// 人在江湖叛師記錄：改投他派時寫入 rjh_betray（rebel_* 事件 Limit 907 判定）
+	// 與 betrayer/<門派>（npc attempt_apprentice 拒收判定），與事件 907 同形狀。
+	{
+		string old_fam = ob->query("family/family_name");
+		if( stringp(old_fam) && old_fam != "" && old_fam != my_family["family_name"] ) {
+			mixed b = ob->query("rjh_betray");
+			if( !arrayp(b) ) b = ({});
+			if( member_array(old_fam, b) == -1 )
+				ob->set("rjh_betray", b + ({ old_fam }));
+			ob->set("betrayer/" + old_fam, 1);
+			ob->add("betrayer_count", 1);
+		}
+	}
+
 	family = allocate_mapping(sizeof(my_family));
 	family["master_id"] = query("id");
 	family["master_name"] = query("name");

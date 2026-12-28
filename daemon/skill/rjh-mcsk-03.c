@@ -11,6 +11,7 @@ mapping *rjh_moves = ({
     ([ "name": "劈空掌六式", "force": 450, "damage": 180, "dodge": 80, "parry": 80, "level": 50, "type": "瘀傷", "action": "$N使出「劈空掌六式」向$n的$l擊去" ]),
     ([ "name": "劈空掌七式", "force": 500, "damage": 350, "dodge": 70, "parry": 60, "level": 60, "type": "瘀傷", "action": "$N使出「劈空掌七式」往 $n的$l擊去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

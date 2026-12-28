@@ -17,8 +17,18 @@ void set_default_object(mixed ob)
 //	if( geteuid(previous_object()) != ROOT_UID )
 //		error("dbase: Only this_object() or object with root euid can set default_ob.\n");
     if( !geteuid() ) seteuid(getuid());
+    // 修復：許多物件以 set_default_object(__FILE__) 傳字串路徑，
+    // 原寫法直接對字串 call_other 會爆 Could not load object，
+    // 使 clone 的布衣/錢幣/武器 query 全壞、新玩家落在 void。
+    // 字串先正規化路徑並載入藍圖物件再存。
+    if( stringp(ob) ) {
+        string path = ob;
+        if( path[0] != '/' ) path = "/" + path;
+        if( path[<2..<1] == ".c" ) path = path[0..<3];
+        ob = load_object(path);
+    }
     default_ob = ob;
-    ob->add("no_clean_up", 1);
+    if( objectp(ob) ) ob->add("no_clean_up", 1);
 }
 
 mixed set(string prop, mixed data)

@@ -1,0 +1,28 @@
+人在江湖 Event 轉換盤點（convert_rjh_events.py 產生）
+事件檔 98，AskItem 共 266
+Limit 碼分佈：{2: 96, 4: 151, 8: 7, 20: 2, 40: 41, 100: 4, 901: 58, 904: 18, 905: 11, 906: 34, 907: 32}
+EventRun 碼分佈：{10: 173, 20: 72, 40: 9, 80: 3, 100: 1, 902: 12, 903: 60, 904: 20, 905: 19, 906: 7, 907: 9, 908: 1, 910: 18, 911: 1}
+未解析物品（lib 無對應 obj）：{'毒還丹': 1, '台灣爛香蕉': 1}
+
+完整實作 82 / 98：
+  ankoo.txt, armor.txt, book_78_1.txt, book_78_2.txt, findbook.txt, fourgod15.txt, fourgod16.txt, fourgod17.txt, fourgod18.txt, fourgod19.txt, fourgod20.txt, fourgoda1.txt, fourgoda2.txt, fourgodb1.txt, fourgodb10.txt, fourgodb11.txt, fourgodb12.txt, fourgodb13.txt, fourgodb14.txt, fourgodb2.txt, fourgodb3.txt, fourgodb4.txt, fourgodb5.txt, fourgodb6.txt, fourgodb7.txt, fourgodb8.txt, fourgodb9.txt, fourgodc1.txt, fourgodc2.txt, fox_01.txt, fox_02.txt, fox_03.txt, fox_04.txt, gbchigong.txt, gentry.txt, gentry_jz.txt, give_ring.txt, iron.txt, kd_good01.txt, kd_good02.txt, lee_fang.txt, letter_ca.txt, letter_ly.txt, magistrate.txt, monk_ca.txt, new_a01.txt, new_a04.txt, new_a05.txt, new_b01.txt, new_b02.txt, new_b03.txt, new_b04.txt, new_sale.txt, new_sl01.txt, new_sl02.txt, rebel.txt, rebel_em.txt, rebel_gb.txt, rebel_hs.txt, rebel_mc.txt, rebel_sl.txt, rebel_wd.txt, rebel_xx.txt, rebel_zm.txt, rekil.txt, robber_jz.txt, robber_king.txt, sale_cloth.txt, sale_fruit.txt, sale_man.txt, sale_man_b.txt, sale_man_p.txt, sale_new04.txt, sale_weapon.txt, seed.txt, snew01.txt, snew02.txt, weighttest.txt, win_en.txt, winfrist.txt, wrtieback.txt, wu_zhi.txt
+
+近似 16 / 98（引擎可跑，但含下列近似點）：
+  check.txt：含 Big5 損壞旗標名（惡?旗標），照原樣保留，與 villain 同名可互通
+  fight01.txt：_fightwin 為內部觸發（cmdask 擋 _ 開頭），切磋勝利 hook 未接，ask 本身可走
+  fight02.txt：_fightwin 內部觸發 hook 未接
+  fight03.txt：_fightwin 內部觸發 hook 未接
+  gb_head01.txt：EventRun 物品「毒還丹」lib 無對應 obj
+  gotocity.txt：EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間
+  gotofam.txt：EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間
+  hunt01.txt：EventRun 908 GoKill 原版走 KillProc，本版以 npc kill_ob 近似
+  new_a02.txt：EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間
+  new_a03.txt：EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間
+  new_sale01.txt：EventRun 物品「台灣爛香蕉」lib 無對應 obj
+  onedeng.txt：EventRun 904 非旗標（一燈的信）原版為 no-op，本版補設數量
+  realnew01.txt：EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間
+  runlast.txt：EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間
+  testrelife.txt：EventRun 906 ClearAllBetray 原版 DoEventRun 無此 case（落 default 錯誤訊息），本版補實作清全部叛師；EventRun 910 JoboMap 原版只送 SZJOBO 給 client 跳圖，本版直接 move 到對應房間；EventRun 911 ReLifenew 轉世原版清技能/內力上限等，本版近似重置（經驗/潛能/年齡/叛師）
+  villain.txt：_killwin 內部觸發 hook 未接；旗標名原檔 Big5 損壞（惡?旗標），照原樣保留
+
+未做 0 / 98（9 檔原版無 NPC 綁定，資料照轉、引擎可跑，見報告）

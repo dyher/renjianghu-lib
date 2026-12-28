@@ -12,6 +12,7 @@ mapping *rjh_moves = ({
     ([ "name": "大風雲飛掌七式", "force": 450, "damage": 200, "dodge": 30, "parry": 90, "level": 60, "type": "瘀傷", "action": "$N使出「大風雲飛掌七式」衝向$n的$l撞擊" ]),
     ([ "name": "大風雲飛掌終式", "force": 550, "damage": 270, "dodge": 30, "parry": 60, "level": 80, "type": "瘀傷", "action": "$N使出「大風雲飛掌終式」奔向$n的$l擊去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

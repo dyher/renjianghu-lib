@@ -37,7 +37,7 @@ const state = {
   lastBuf: '',
   room: { name: '', path: '', desc: '', exits: [], npcs: [] },
   selectedNpc: null,
-  stats: { hp: 100, maxhp: 100, jing: 100, maxjing: 100, force: 60, maxforce: 60, exp: 0, pot: 500, name: '少俠' },
+  stats: { hp: 100, maxhp: 100, jing: 100, maxjing: 100, force: 60, maxforce: 60, exp: 0, pot: 500, name: '少俠', family: '平民百姓', age: '--', str: '--', int: '--', con: '--', dex: '--', coin: '--', silver: '--', gold: '--', align: '--', food: '--', water: '--', killnpc: '--', killpc: '--' },
   invLines: [],
   cmdHist: [],
   histIdx: -1,
@@ -171,6 +171,8 @@ function sync3DRoom(force = false) {
 function selectNpc3D(npc) {
   state.selectedNpc = npc;
   document.getElementById('sel-npc').textContent = `${npc.name} (${npc.id})`;
+  const selLabel = document.getElementById('sel-npc-label');
+  if (selLabel) selLabel.textContent = npc.name;
   renderNpcChips();
   const quote = OrigData.npcMsg[(npc.id || '').toLowerCase()] || '';
   if (quote) {
@@ -250,6 +252,17 @@ function log(text, cls = 'log-sys') {
   box.appendChild(div);
   while (box.children.length > 350) box.removeChild(box.firstChild);
   box.scrollTop = box.scrollHeight;
+  // 聊天分流：公共訊息同時疊在 3D 左上逐行（原版 212,34 起）
+  if (cls === 'log-chat') {
+    const pub = document.getElementById('public-msg');
+    if (pub) {
+      const line = document.createElement('div');
+      line.textContent = text.trim();
+      pub.appendChild(line);
+      while (pub.children.length > 5) pub.removeChild(pub.firstChild);
+      setTimeout(() => { if (line.parentNode) line.parentNode.removeChild(line); }, 12000);
+    }
+  }
 }
 
 // 去除 ANSI 與 Telnet IAC 協商序列
@@ -374,14 +387,15 @@ function handleOnlineText(text) {
     else sendOnce('pwd', document.getElementById('pwd').value);
     return;
   }
-  // 5. Email
-  if (/邮件地址|郵件地址/.test(lastLine)) {
-    sendOnce('email', document.getElementById('acc-id').value.trim().toLowerCase() + '@renjianghu.local');
-    return;
-  }
-  // 6. 性別（註冊畫面選的）
+  // 5. 性別（註冊畫面選的）— 必須在 Email 之前：提示可能同幀黏連成一行，
+  //    Email 先判會用 sendOnce 擋住性別回覆，註冊卡死（2026-12-28 WS 實測抓到）
   if (/男性\(m\)|女性\(f\)/.test(lastLine) && /[？?]$/.test(lastLine)) {
     sendOnce('gender', document.getElementById('gender').value || 'm');
+    return;
+  }
+  // 6. Email
+  if (/邮件地址|郵件地址/.test(lastLine)) {
+    sendOnce('email', document.getElementById('acc-id').value.trim().toLowerCase() + '@renjianghu.local');
     return;
   }
 
@@ -397,7 +411,7 @@ function handleOnlineText(text) {
     document.getElementById('splash-screen').style.display = 'none';
     document.getElementById('whoami').textContent = document.getElementById('acc-id').value.trim().toLowerCase();
     setConn('已進入江湖', true);
-    log('【系統】成功進入《人在江湖》世界！輸入 rjh 回驛站，點右側「江湖地圖」可傳送各派。', 'log-skill');
+    log('【系統】成功進入《人在江湖》世界！輸入 rjh 回驛站，左中清單「地圖」可傳送各派。', 'log-skill');
     setTimeout(() => sendRaw('rjh'), 200);
     setTimeout(() => sendRaw('look'), 550);
     setTimeout(() => sendRaw('score'), 900);
@@ -478,6 +492,17 @@ function parseRoomAndStatus(text) {
   if (exp) state.stats.exp = +exp[1];
   if (pot) state.stats.pot = +pot[1];
   if (nm) state.stats.name = nm[1];
+  // RJH資訊板真值（score.c 的門派/年齡/四維/錢幣/正邪/飢渴/殺數）
+  const fam = text.match(/門派[：:]\s*(\S+)/);
+  const ageM = text.match(/年齡[：:]\s*(-?\d+)\s+臂力[：:]\s*(-?\d+)\s+悟性[：:]\s*(-?\d+)\s+根骨[：:]\s*(-?\d+)\s+身法[：:]\s*(-?\d+)/);
+  const moneyM = text.match(/銅錢[：:]\s*(\d+)\s+白銀[：:]\s*(\d+)\s+黃金[：:]\s*(\d+)/);
+  const alignM = text.match(/正邪[：:]\s*(-?\d+)\s+飢餓[：:]\s*(\d+\/\d+)\s+口渴[：:]\s*(\d+\/\d+)/);
+  const killM = text.match(/殺NPC[：:]\s*(\d+)\s+殺玩家[：:]\s*(\d+)/);
+  if (fam) state.stats.family = fam[1];
+  if (ageM) { state.stats.age = +ageM[1]; state.stats.str = +ageM[2]; state.stats.int = +ageM[3]; state.stats.con = +ageM[4]; state.stats.dex = +ageM[5]; }
+  if (moneyM) { state.stats.coin = +moneyM[1]; state.stats.silver = +moneyM[2]; state.stats.gold = +moneyM[3]; }
+  if (alignM) { state.stats.align = +alignM[1]; state.stats.food = alignM[2]; state.stats.water = alignM[3]; }
+  if (killM) { state.stats.killnpc = +killM[1]; state.stats.killpc = +killM[2]; }
 
   // 包裹解析：依據「你身上」或「包裹裡」後面的清單
   if (/你身上|你目前帶著|身上沒有任何東西|沒有什麼東西/.test(text)) {
@@ -489,15 +514,27 @@ function parseRoomAndStatus(text) {
 }
 
 function refreshStatusUI() {
+  // 原版資訊板：數字格、無血條，低於 1/5 變紅（DrawPlayInfo）
   const s = state.stats;
+  const setV = (id, val, low) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = val;
+    el.classList.toggle('low', !!low);
+  };
   document.getElementById('pname').textContent = s.name;
-  document.getElementById('bar-hp').style.width = Math.min(100, (s.hp / Math.max(1, s.maxhp)) * 100) + '%';
-  document.getElementById('val-hp').textContent = `${s.hp}/${s.maxhp}`;
-  document.getElementById('bar-jing').style.width = Math.min(100, (s.jing / Math.max(1, s.maxjing)) * 100) + '%';
-  document.getElementById('val-jing').textContent = `${s.jing}/${s.maxjing}`;
-  document.getElementById('bar-force').style.width = Math.min(100, (s.force / Math.max(1, s.maxforce)) * 100) + '%';
-  document.getElementById('val-force').textContent = `${s.force}/${s.maxforce}`;
-  document.getElementById('exp-line').textContent = `經驗：${s.exp}　潛能：${s.pot}`;
+  setV('info-hp', `${s.hp}/${s.maxhp}`, s.hp < s.maxhp / 5);
+  setV('info-jing', `${s.jing}/${s.maxjing}`, s.jing < s.maxjing / 5);
+  setV('info-force', `${s.force}/${s.maxforce}`, s.force < s.maxforce / 5);
+  setV('info-exp', s.exp);
+  setV('info-pot', s.pot);
+  const famEl = document.getElementById('info-family');
+  if (famEl && s.family) famEl.textContent = s.family;
+  setV('info-age', s.age); setV('info-str', s.str); setV('info-int', s.int);
+  setV('info-con', s.con); setV('info-dex', s.dex);
+  setV('info-coin', s.coin); setV('info-silver', s.silver); setV('info-gold', s.gold);
+  setV('info-align', s.align); setV('info-food', s.food); setV('info-water', s.water);
+  setV('info-killnpc', s.killnpc); setV('info-killpc', s.killpc);
 }
 
 function refreshExitButtons() {
@@ -833,6 +870,169 @@ class JianghuScene extends Phaser.Scene {
   flashNpc() { this.spawnFx('fight'); }
 }
 
+// ---------- 原版介面還原（2026-12-28） ----------
+// 直排 8 分類 -> 橫排 9 鈕（MainScreen.h:279-359 形狀）；未實作指令灰掉標明，不假裝可用。
+// 動作：{t:標籤, cmd:指令} / {t, focus:'前綴 '} 填輸入框 / {t, list:'act'} 切清單 / {t, fn:'drawer'} / {t, off:1}
+const SYS_CATS = [
+  ['頻道', [
+    { t: '新聞', cmd: 'help' }, { t: '查看', cmd: 'look' }, { t: '交談', focus: 'say ' },
+    { t: '大喊', focus: 'shout ' }, { t: '耳語', focus: 'tell ' }, { t: '線上名單', cmd: 'who' },
+    { t: '頻道名單', cmd: 'channels' }, { t: '離開', cmd: 'quit' }, { t: '清除頻道', off: 1 }
+  ]],
+  ['冒險', [
+    { t: '查看', cmd: 'look' }, { t: '包裹', cmd: 'inventory' }, { t: '狀態', cmd: 'score' },
+    { t: '吃包子', cmd: 'use baozi' }, { t: '服大補丹', cmd: 'use anlife01' }, { t: '回驛站', cmd: 'rjh' },
+    { t: '江湖地圖', list: 'map' }, { t: '出口', list: 'act' }, { t: '停止', cmd: 'halt' }
+  ]],
+  ['武術', [
+    { t: '切磋', fn: 'npcFight' }, { t: '死鬥', fn: 'npcKill' }, { t: '打坐', cmd: 'dazuo' },
+    { t: '吐納', cmd: 'tuna' }, { t: '運功療傷', cmd: 'rjhheal' }, { t: '配置武功', list: 'skill' },
+    { t: '逃跑', cmd: 'halt' }, { t: '復活', off: 1 }, { t: '自殺', off: 1 }
+  ]],
+  ['道具', [
+    { t: '包裹', list: 'bag' }, { t: '佩長劍', cmd: 'wield changjian' }, { t: '穿鐵甲', cmd: 'wear tiejia' },
+    { t: '吃包子', cmd: 'use baozi' }, { t: '服大補丹', cmd: 'use anlife01' }, { t: '查看物品', cmd: 'inventory' },
+    { t: '丟棄', off: 1 }, { t: '給予', off: 1 }, { t: '修理', off: 1 }
+  ]],
+  ['組織', [
+    { t: '組隊', off: 1 }, { t: '任命', off: 1 }, { t: '掌門移交', off: 1 },
+    { t: '線上名單', cmd: 'who' }, { t: '耳語', focus: 'tell ' }, { t: '大喊', focus: 'shout ' },
+    { t: '交談', focus: 'say ' }, { t: '頻道名單', cmd: 'channels' }, { t: '離開組織', off: 1 }
+  ]],
+  ['門派', [
+    { t: '拜師', fn: 'npcApp' }, { t: '學武', list: 'skill' }, { t: '我的武功', cmd: 'skills' },
+    { t: '查看配備', cmd: 'enable' }, { t: '練劍', cmd: 'practice sword 5' }, { t: '練內功', cmd: 'practice force 5' },
+    { t: '取消拜師', cmd: 'apprentice cancel' }, { t: '門派傳送', list: 'map' }, { t: '師門任務', off: 1 }
+  ]],
+  ['表情', [
+    { t: '打招呼', cmd: 'say 各位英雄好！' }, { t: '狂笑', cmd: 'emote 狂笑' }, { t: '搖頭', cmd: 'emote 搖頭' },
+    { t: '點頭', cmd: 'emote 點頭' }, { t: '抱拳', cmd: 'emote 抱拳' }, { t: '嘆氣', cmd: 'emote 嘆氣' },
+    { t: '左下表情格', fn: 'emoteHint' }, { t: '自訂表情', focus: 'emote ' }, { t: '大喊', focus: 'shout ' }
+  ]],
+  ['系統', [
+    { t: '系統設定', fn: 'drawer' }, { t: '登出', fn: 'logout' }, { t: '單機模式', fn: 'demo' },
+    { t: '2D/3D', fn: 'view' }, { t: '晝夜', fn: 'night' }, { t: '音樂', fn: 'music' },
+    { t: '音效', fn: 'sfx' }, { t: '方向盤', fn: 'dirpad' }, { t: '清除畫面', fn: 'clear' }
+  ]]
+];
+// 表情：原版 Emoted.lst 全量（kind 1喜58/2怒48/3哀38/4樂92=236），依 client 以英文名排序；27 格顯示、滾輪捲動（原版 DragBar）
+const EMOTES = {
+  joy: ["挑逗", "初戀", "微笑", "大笑", "討好", "鼓掌", "臉紅", "臉紅2", "作揖", "哥哥", "念佛", "天氣", "酷", "辛苦了！！", "狂笑", "跳舞", "像恐龍", "原諒吧", "被女友抓", "咯咯", "好夥伴", "好孩子", "陰笑", "哈哈", "恭喜發財", "傻笑", "嘿嘿", "嗨", "過獎", "小心錢袋", "高興的跳", "溫柔的吻", "大笑", "聊出感情", "相愛", "愛", "示愛2", "關愛", "唱", "高手", "恭喜恭喜", "開房間", "玫瑰", "同喜", "害羞", "歡唱", "萬歲", "開心", "傻笑", "談談心吧", "感謝", "贊美", "感動", "勝利", "萬福", "揮手", "嘻嘻", "噓~"],
+  anger: ["叫喊", "同意", "很生氣", "乳臭未乾", "拍", "開炮轟人", "想咬人", "無聊", "不忍睹", "當心", "醋", "用刀砍", "喝酒吃肉", "氣得昏倒", "現身", "一齊上", "不屑", "逞英雄", "耍笨", "愚蠢", "發狂", "無敵", "打鼻樑", "笨瓜", "豬", "拍馬屁", "動作慢", "流氓", "自以為是", "搶劫", "用力的搓", "造謠", "鄙視", "無恥", "屎殼郎", "混蛋", "拼了", "秀傷痕", "肉麻", "打耳光", "掌嘴", "打倒", "閃電", "冷笑", "瞪眼", "酸", "打暗號", "開除"],
+  sorrow: ["難過的哭", "吐舌頭", "疑惑", "荒唐", "啊！！", "散了", "安慰", "數傷疤", "失望", "有錢", "嚇壞了", "摸", "傷別離", "幫助我", "揍", "皺眉", "野花", "傷心", "委曲", "哭泣", "鍵盤", "伸伸懶腰", "失戀", "化妝", "嫁人", "不要啦", "不行", "陪", "可憐", "做報告", "聳肩", "重病", "哭啼", "諒", "溫柔", "踱步", "錯了？", "哈欠"],
+  fun: ["垂涎三尺", "加油", "氣", "不尋常喔", "表情獎", "男朋友", "比劃", "後會有期", "摔下椅子", "木棍", "考慮殺人", "做菜", "橫死", "用刀子剁", "日子", "舞廳跳舞", "去死", "不知道", "想破頭了", "喝酒", "下藥", "醉了", "吃烤鴨", "溜", "法拉利", "裝白痴", "難以理解", "女朋友", "不怕犧牲", "好東西", "看到鬼", "掏槍", "用力的敲", "握手", "抱", "打呼", "明白", "想踢人", "小刀", "敲2", "辣", "合奏", "信", "舔", "斷線", "鐵爪", "開會", "西瓜", "沒穿衣", "點頭", "吃瓜子", "宣告", "喔", "拍頭", "長吟", "小詩", "木頭", "厲害", "保護", "嘔吐", "求婚", "設宴朋友", "柔", "幽怨", "誘惑", "挑大樑", "賣", "服務大家", "搖頭", "閉嘴", "嘆氣", "姐姐", "打屁股", "一刀", "臭", "玩雪球", "講故事", "打嗝", "美食", "告訴我", "扔垃圾桶", "摔跟斗", "害虫", "拜碼頭", "對待", "報仇", "醒來", "怎麼了?", "分身術", "笑的難看", "打主意", "睡著了"]
+};
+
+function showListPane(name, btn) {
+  document.querySelectorAll('#list-bars button').forEach(b =>
+    b.classList.toggle('active', btn ? b === btn : b.dataset.list === name));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const pane = document.getElementById('tab-' + name);
+  if (pane) pane.classList.add('active');
+}
+
+function runCatAction(a) {
+  if (a.off) return;
+  if (a.cmd) { sendCmd(a.cmd); return; }
+  if (a.list) { showListPane(a.list); return; }
+  if (a.focus) {
+    const input = document.getElementById('cmd-input');
+    input.value = a.focus;
+    input.focus();
+    return;
+  }
+  const click = id => { const el = document.getElementById(id); if (el) el.click(); };
+  switch (a.fn) {
+    case 'drawer': document.getElementById('sys-drawer').classList.toggle('on'); break;
+    case 'logout': click('btn-logout'); break;
+    case 'demo': click('btn-demo'); break;
+    case 'view': click('btn-view-toggle'); break;
+    case 'night': click('btn-night'); break;
+    case 'music': click('btn-music'); break;
+    case 'sfx': click('btn-sfx'); break;
+    case 'dirpad': click('btn-dirpad'); break;
+    case 'clear': click('btn-clear'); break;
+    case 'npcFight': click('btn-npc-fight'); break;
+    case 'npcKill': click('btn-npc-kill'); break;
+    case 'npcApp': click('btn-npc-app'); break;
+    case 'emoteHint': log('左下角是 27 格表情區，可切換喜怒哀樂。', 'log-sys'); break;
+  }
+}
+
+function initRestoreUI() {
+  // 800x600 等比縮放置中（桌面先行，手機同比例縮小，不堆疊）
+  const fit = () => {
+    const scale = Math.min(window.innerWidth / 800, window.innerHeight / 600);
+    document.getElementById('stage').style.transform = `scale(${scale})`;
+  };
+  window.addEventListener('resize', fit);
+  fit();
+
+  // 直排 8 分類 -> 橫排 9 鈕
+  const sysField = document.getElementById('sys-field');
+  const userField = document.getElementById('user-field');
+  const renderCat = idx => {
+    sysField.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === idx));
+    userField.innerHTML = '';
+    SYS_CATS[idx][1].forEach(a => {
+      const b = document.createElement('button');
+      b.textContent = a.t;
+      if (a.off) { b.disabled = true; b.title = '尚未實作'; }
+      b.onclick = () => runCatAction(a);
+      userField.appendChild(b);
+    });
+  };
+  SYS_CATS.forEach(([name], idx) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => renderCat(idx);
+    sysField.appendChild(b);
+  });
+  renderCat(0);
+
+  // 表情 27 格
+  const grid = document.getElementById('emote-grid');
+  let emoteCat = 'joy', emoteOff = 0;
+  const renderEmotes = cat => {
+    emoteCat = cat;
+    grid.innerHTML = '';
+    EMOTES[cat].slice(emoteOff, emoteOff + 27).forEach(name => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.title = 'emote ' + name;
+      b.onclick = () => sendCmd('emote ' + name);
+      grid.appendChild(b);
+    });
+  };
+  document.querySelectorAll('#emote-cats button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#emote-cats button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      emoteOff = 0; renderEmotes(btn.dataset.emoteCat);
+    };
+  });
+  renderEmotes('joy');
+  grid.addEventListener('wheel', e => {
+    e.preventDefault();
+    const maxOff = Math.max(0, EMOTES[emoteCat].length - 27);
+    emoteOff = Math.min(maxOff, Math.max(0, emoteOff + (e.deltaY > 0 ? 3 : -3)));
+    renderEmotes(emoteCat);
+  }, { passive: false });
+
+  // 清除畫面 / 系統抽屜 / 方向盤開關（預設關）
+  document.getElementById('btn-clear').onclick = () => {
+    document.getElementById('log-box').innerHTML = '';
+    document.getElementById('public-msg').innerHTML = '';
+  };
+  document.getElementById('btn-drawer-close').onclick = () =>
+    document.getElementById('sys-drawer').classList.remove('on');
+  document.getElementById('btn-dirpad').onclick = e => {
+    const on = document.getElementById('dir-pad').classList.toggle('on');
+    e.target.textContent = '方向盤:' + (on ? '開' : '關');
+  };
+  refreshStatusUI();
+}
+
 // ---------- UI 綁定 ----------
 function bindUI() {
   document.getElementById('btn-demo').onclick = () => { AudioMgr.unlock(); startDemo(); };
@@ -902,14 +1102,9 @@ function bindUI() {
   });
   document.getElementById('btn-look').onclick = () => sendCmd('look');
 
-  // 分頁
-  document.querySelectorAll('#tabs button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    });
+  // 清單區 8 bar（原版 FirstField）
+  document.querySelectorAll('#list-bars button').forEach(btn => {
+    btn.addEventListener('click', () => showListPane(btn.dataset.list, btn));
   });
 
   // 江湖地圖格
@@ -959,6 +1154,7 @@ window.RJHDoCmd = sendCmd;
 // ---------- 啟動 ----------
 window.addEventListener('load', () => {
   bindUI();
+  initRestoreUI();
   // 若由 FluffOS 的 websocket 端口直接提供本頁，自動使用同源 WebSocket
   const urlInput = document.getElementById('server-url');
   if (urlInput && urlInput.dataset.auto === '1' && location.port === '8888') {
@@ -980,7 +1176,7 @@ window.addEventListener('load', () => {
   tryInit3D();
   setTimeout(tryInit3D, 300);
   log('歡迎來到《人在江湖》復刻版！請在登入畫面選「登入遊戲」或「註冊帳號」。', 'log-skill');
-  log('小提示：右側「江湖地圖」可一鍵傳送至峨嵋、少林、武當、華山等 16 個區域；未開服可點「單機模式」。', 'log-sys');
+  log('小提示：左中清單「地圖」可一鍵傳送至峨嵋、少林、武當、華山等 16 個區域；未開服可在登入畫面點「單機模式」。', 'log-sys');
 
   const canvasWrap = document.getElementById('phaser-holder');
   window.gameScene = null;

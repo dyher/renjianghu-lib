@@ -5,6 +5,11 @@ inherit SKILL;
 mapping *rjh_moves = ({
     ([ "name": "梯雲縱", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "只見$n一招「白鶴沖天」，身體向上筆直地縱起丈余，躲過了$N這一招。" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 Step_Tiyunzhong.txt：招式 0 招、輕功數 8、招架數 0（原版無招式表，rjh_moves 為通用佔位一招）
+int query_rjh_dodge_num() { return 8; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

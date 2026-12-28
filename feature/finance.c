@@ -25,6 +25,10 @@ int can_afford(int amount)
 
         if( total < amount ) return 0;
 
+        // 人在江湖原版為單一銅錢計價：身上銅錢足夠即付得起，
+        // 不因缺銀子/金子被判找不開（pay_money 會先扣大額、再扣銅錢）。
+        if( coin && (int)coin->value() >= amount ) return 1;
+
         if (coin ) {
                 if ((int)coin->value() < (amount%100))
                         return 2;

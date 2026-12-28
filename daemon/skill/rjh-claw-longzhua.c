@@ -16,6 +16,7 @@ mapping *rjh_moves = ({
     ([ "name": "拿雲式", "force": 550, "damage": 270, "dodge": 80, "parry": 70, "level": 100, "type": "瘀傷", "action": "$N使出如字十一式「拿雲式」向$n的$l轟去" ]),
     ([ "name": "追日式", "force": 600, "damage": 300, "dodge": 70, "parry": 65, "level": 120, "type": "瘀傷", "action": "$N使出來字最終式「追日式」直衝$n的$l擊去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

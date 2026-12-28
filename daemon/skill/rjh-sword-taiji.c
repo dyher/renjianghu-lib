@@ -35,6 +35,7 @@ mapping *rjh_moves = ({
     ([ "name": "如封似閉", "force": 220, "damage": 520, "dodge": 70, "parry": 70, "level": 90, "type": "剌傷", "action": "$N右腿半屈般蹲，一招「如封似閉」，劍尖虛指，轉身撩向$n的$l" ]),
     ([ "name": "撥雲瞻日", "force": 230, "damage": 610, "dodge": 60, "parry": 60, "level": 110, "type": "剌傷", "action": "$N回身擰腰，右手虛抱，一招「撥雲瞻日」，$w中宮直進，刺向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

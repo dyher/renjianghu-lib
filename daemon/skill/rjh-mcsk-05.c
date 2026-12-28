@@ -7,6 +7,7 @@ mapping *rjh_moves = ({
     ([ "name": "小擒拿手二式", "force": 300, "damage": 110, "dodge": 130, "parry": 90, "level": 20, "type": "瘀傷", "action": "$n一式「小擒拿手二式」，雙手前伸，頓時抓住了$N的依袖，前拉後扯。" ]),
     ([ "name": "小擒拿手三式", "force": 430, "damage": 150, "dodge": 120, "parry": 50, "level": 40, "type": "瘀傷", "action": "$n一式「小擒拿手三式」，一跳身後，扣住$N的身影，霎時數拳直出。" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

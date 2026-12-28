@@ -34,6 +34,7 @@ mapping *rjh_moves = ({
     ([ "name": "彎弓射虎", "force": 700, "damage": 350, "dodge": 50, "parry": 50, "level": 100, "type": "瘀傷", "action": "$N雙手握拳，右手緩緩收至耳際，左手緩緩向前推出，拳意如箭，一招「彎弓射虎」，直奔$n心窩而去" ]),
     ([ "name": "如封似閉", "force": 900, "damage": 400, "dodge": 50, "parry": 50, "level": 100, "type": "瘀傷", "action": "$N雙手在胸前翻掌，由腹部向前向上推出，一招「如封似閉」，一股勁風直逼$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

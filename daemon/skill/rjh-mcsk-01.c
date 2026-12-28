@@ -5,6 +5,11 @@ inherit SKILL;
 mapping *rjh_moves = ({
     ([ "name": "草上飛", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$n雙腳一躍，瀟灑飄逸的步法已閃過$N使出「草上飛」的攻擊！" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 mcsk_01.txt：招式 0 招、輕功數 5、招架數 0（原版無招式表，rjh_moves 為通用佔位一招）
+int query_rjh_dodge_num() { return 5; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

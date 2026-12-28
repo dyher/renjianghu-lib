@@ -2,9 +2,17 @@
 #include <ansi.h>
 inherit SKILL;
 
+// 原版 BaseClub.txt 招式表全量 3 招（原版無招名，以序號命名；數值原值）
 mapping *rjh_moves = ({
-    ([ "name": "基本棍法", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N使出「基本棍法」揮舞$w，對準$n的$l一陣亂打亂敲" ])
+    ([ "name": "基本棍法·1", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N揮動$w，一式「基本棍法·1」，砸向$n的$l" ]),
+    ([ "name": "基本棍法·2", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N揮動$w，一式「基本棍法·2」，砸向$n的$l" ]),
+    ([ "name": "基本棍法·3", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "挫傷", "action": "$N揮動$w，一式「基本棍法·3」，砸向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 BaseClub.txt：招式 3 招、輕功數 0、招架數 0
+int query_rjh_dodge_num() { return 0; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

@@ -11,6 +11,7 @@ mapping *rjh_moves = ({
     ([ "name": "才下眉頭", "force": 230, "damage": 330, "dodge": 50, "parry": 50, "level": 50, "type": "瘀傷", "action": "$N右手在$n面前劃過，隨後一招「才下眉頭」左掌擊向$n" ]),
     ([ "name": "卻上心頭", "force": 250, "damage": 400, "dodge": 45, "parry": 45, "level": 60, "type": "瘀傷", "action": "$N雙掌平推，一招「卻上心頭」擊向$n" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

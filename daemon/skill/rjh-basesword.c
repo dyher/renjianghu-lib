@@ -2,9 +2,19 @@
 #include <ansi.h>
 inherit SKILL;
 
+// 原版 BaseSword.txt 招式表全量 5 招（原版無招名，以序號命名；數值原值）
 mapping *rjh_moves = ({
-    ([ "name": "基本劍法", "force": 100, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "刺傷", "action": "$N使出「基本劍法」揮動$w，斬向$n的$l" ])
+    ([ "name": "基本劍法·1", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "割傷", "action": "$N揮動$w，一式「基本劍法·1」，劃向$n的$l" ]),
+    ([ "name": "基本劍法·2", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "劈傷", "action": "$N揮動$w，一式「基本劍法·2」，攻向$n的$l" ]),
+    ([ "name": "基本劍法·3", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "刺傷", "action": "$N揮動$w，一式「基本劍法·3」，刺向$n的$l" ]),
+    ([ "name": "基本劍法·4", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "刺傷", "action": "$N揮動$w，一式「基本劍法·4」，刺向$n的$l" ]),
+    ([ "name": "基本劍法·5", "force": 0, "damage": 100, "dodge": 100, "parry": 100, "level": 0, "type": "砍傷", "action": "$N揮動$w，一式「基本劍法·5」，斬向$n的$l" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
+
+// 原版 BaseSword.txt：招式 5 招、輕功數 0、招架數 0
+int query_rjh_dodge_num() { return 0; }
+int query_rjh_parry_num() { return 0; }
 
 int valid_learn(object me)
 {

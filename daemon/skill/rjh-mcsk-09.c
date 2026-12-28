@@ -11,6 +11,7 @@ mapping *rjh_moves = ({
     ([ "name": "鷹翔霄谷", "force": 450, "damage": 230, "dodge": 60, "parry": 80, "level": 140, "type": "瘀傷", "action": "$N使出「鷹翔霄谷」一躍數丈，飛身向$n的$l擊去" ]),
     ([ "name": "翔鬥九鷹式", "force": 750, "damage": 350, "dodge": 60, "parry": 70, "level": 160, "type": "瘀傷", "action": "$N使出「謁鬥九鷹式」霎時重拳如群應般向$n的$l不斷撞擊" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {

@@ -7,6 +7,7 @@ mapping *rjh_moves = ({
     ([ "name": "聖火令2", "force": 350, "damage": 200, "dodge": 60, "parry": 120, "level": 150, "type": "瘀傷", "action": "$N慣入全身功力於戰氣使出「聖火令」。九天烈火朝$n擊去" ]),
     ([ "name": "聖火令3", "force": 800, "damage": 300, "dodge": 60, "parry": 100, "level": 200, "type": "瘀傷", "action": "$N使出「聖火令」。九天烈火朝$n擊去" ])
 });
+mapping *query_rjh_moves() { return rjh_moves; }
 
 int valid_learn(object me)
 {
