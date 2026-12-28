@@ -60,7 +60,7 @@ class World3D {
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9ec4e6);
     this.scene.fog = new THREE.Fog(0x9ec4e6, 40, 140);
-    this.camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.2, 600);
+    this.camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.2, 600);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -84,7 +84,7 @@ class World3D {
     this.loader = new GLTFLoader();
     this.cache = new Map();
     this.texLoader = new THREE.TextureLoader();
-    this.orbit = { theta: 0.65, phi: 0.85, radius: 22, target: new THREE.Vector3(0, 1, 0) };
+    this.orbit = { theta: 0.78, phi: 1.05, radius: 18, target: new THREE.Vector3(0, 1, 0) };
     this.drag = null;
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
@@ -230,7 +230,7 @@ class World3D {
 
         const span = Math.max(size.x, size.z, 6);
         this.roomSpan = span;
-        this.orbit.radius = span * 1.5;
+        this.orbit.radius = span * 1.15;
         this.orbit.target.set(0, Math.max(1.2, size.y * 0.4), 0);
         this.ground.scale.setScalar(Math.max(1, span / 14));
         this.ground.position.y = -0.05;
@@ -324,7 +324,7 @@ class World3D {
       wall.rotation.y = -a + Math.PI / 2;
       this.roomGroup.add(wall);
     }
-    this.orbit.radius = 26;
+    this.orbit.radius = 19;
     this.orbit.target.set(0, 1.5, 0);
   }
 
